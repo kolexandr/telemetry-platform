@@ -18,7 +18,7 @@ Paths below are relative to `telemetry_web/`, unless they start with `/`
 - [x] **0.1 Split the repo into `telemetry_agent/` and `telemetry_web/`; add AGENTS.md and this plan**
   (commit `ccd02a1`)
 
-- [ ] **0.2 Fix root README paths and extend .gitignore**
+- [x] **0.2 Fix root README paths and extend .gitignore**
   - `/README.md`: build the agent with `cd telemetry_agent && make`; add a short section pointing to `telemetry_web/`.
   - `/.gitignore`: add `node_modules/`, `dist/`, `target/`, `.env` and `*.log`.
   - Commit: `chore: update readme paths and gitignore for web platform`

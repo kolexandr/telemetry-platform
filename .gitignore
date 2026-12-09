@@ -9,3 +9,8 @@ build
 *.a
 *.so
 *.d
+node_modules/
+dist/
+target/
+.env
+*.log

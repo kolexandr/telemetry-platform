@@ -1,7 +1,17 @@
+# Adaptive Telemetry in Resource-Constrained Linux Systems
+
+- `telemetry_agent/`: Linux telemetry daemon (C).
+- `telemetry_web/`: web platform that receives, stores and charts telemetry
+  (see `telemetry_web/AGENTS.md`).
+- `docs/PLAN.md`: step-by-step implementation plan.
+
+## Telemetry agent
+
 Build and run on Linux with CMake, Make, a C compiler, pkg-config, and the
 cJSON development package:
 
 ```sh
+cd telemetry_agent
 make
 ./monitor --mode=fixed
 ./monitor --mode=adaptive
