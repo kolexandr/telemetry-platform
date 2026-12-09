@@ -47,7 +47,7 @@ before the backend, frontend and simulator are built against them.
 
 ## Phase 2: Local infrastructure
 
-- [ ] **2.1 Docker Compose for local PostgreSQL**
+- [x] **2.1 Docker Compose for local PostgreSQL**
   - `docker-compose.yml` runs `postgres:16` with a named volume and a healthcheck.
   - `.env.example` with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
   - Commit: `chore: add docker compose for local postgres`
