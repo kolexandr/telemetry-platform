@@ -30,7 +30,7 @@ Paths below are relative to `telemetry_web/`, unless they start with `/`
 AGENTS.md requires the DTOs and metric definitions to be written down
 before the backend, frontend and simulator are built against them.
 
-- [ ] **1.1 `docs/metrics.md`**
+- [x] **1.1 `docs/metrics.md`**
   - Definitions for every stored metric: CPU (0–100, normalised), memory free vs available, used-memory rule, `measured_at` / `received_at` / `elapsed_ms` / `interval_ms`.
   - Network rate formula and when it returns null.
   - How irregular samples are aggregated (time-weighted averages, gap handling).
