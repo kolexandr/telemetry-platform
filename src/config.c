@@ -1,67 +1,46 @@
 #include <stdlib.h>
 #include <argp.h>
-#include <stdio.h>
-#include <config.h>
+#include <string.h>
+#include "config.h"
 
-#include "daemon.h"
-#include "log_utils.h"
-
-static char doc[] = "Tuya daemon monitoring";
-
-static char args_doc[] = "ARG1 ARG2";
+static char doc[] = "Print system metrics and keep diagnostic logs in syslog";
 
 static struct argp_option options[] = {
-    {"productId",       'p',    "VALUE",    0,  "Specify productId from tuya iot platform", 0},
-    {"deviceId",        'i',    "VALUE",    0,  "Specify deviceId from tuya iot platform", 0},
-    {"deviceSecret",    's',    "VALUE",    0,  "Specify deviceSecret from tuya iot platform", 0},
-    {"deamon",          'd',    0,          0,  "Run the program in daemon mode", 0},
+    {"mode", 'm', "fixed|adaptive", 0, "Sampling mode (default: fixed)", 0},
+    {"daemon", 'd', 0, 0, "Run the program in daemon mode", 0},
     {0}
 };
 
 static error_t parse_opt(int key, char *arg, struct argp_state *state){
-    struct arguments *arguments = (struct arguments *)state->input;
-    
+    struct arguments *arguments = state->input;
+
     switch(key){
-        case 'p':
-            arguments->p = arg;
-            break;
-        case 'i':
-            arguments->i = arg;
-            break;
-        case 's':
-            arguments->s = arg;
-            break;
         case 'd':
             arguments->daemon = 1;
+            break;
+        case 'm':
+            if (strcmp(arg, "fixed") == 0){
+                arguments->mode = MODE_FIXED;
+            } else if (strcmp(arg, "adaptive") == 0){
+                arguments->mode = MODE_ADAPTIVE;
+            } else {
+                argp_error(state, "mode must be fixed or adaptive");
+            }
             break;
         default:
             return ARGP_ERR_UNKNOWN;
     }
-
     return 0;
 }
 
 static struct argp argp = {
     .options = options,
     .parser = parse_opt,
-    .args_doc = args_doc,
     .doc = doc
 };
 
 int config_parse(int argc, char **argv, struct arguments *arguments){
-
-    arguments->p = NULL;
-    arguments->i = NULL;
-    arguments->s = NULL;
-    
+    arguments->mode = MODE_FIXED;
     arguments->daemon = 0;
-    
-    argp_parse(&argp, argc, argv, 0, 0, arguments);
-
-    if (arguments->p == NULL || arguments->i == NULL || arguments->s == NULL){
-        log_critical("Critical arguments were missing");
-        exit(EXIT_FAILURE);
-    }
-
-    return EXIT_SUCCESS;
-} 
+    return argp_parse(&argp, argc, argv, 0, 0, arguments);
+}

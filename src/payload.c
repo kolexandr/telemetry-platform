@@ -24,36 +24,33 @@ char *metrics_to_payload(struct metrics *metrics){
 
     cJSON_AddNumberToObject(root, "Cpu_usage", metrics->cpu_usage.cpu_percentage);
 
-    // cJSON *network_interfaces = cJSON_AddArrayToObject(root, "Network_interfaces");
+    cJSON *network_interfaces = cJSON_AddArrayToObject(root, "Network_interfaces");
 
-    // if (network_interfaces == NULL){
-    //     log_error("Failed to create 'network_interfaces' in JSON\n");
-    //     goto error;
-    // }
+    if (network_interfaces == NULL){
+        log_error("Failed to create 'network_interfaces' in JSON\n");
+        return NULL;
+    }
 
-    // while (metrics->interfaces != NULL){
-    //     cJSON *interface = cJSON_CreateObject();
-    //     if (interface == NULL){
-    //         log_error("Failed to create 'interface' in JSON\n");
-    //         goto error;
-    //     }
-    //     cJSON_AddStringToObject(interface, "name", metrics->interfaces->name);
-    //     cJSON_AddStringToObject(interface, "ip", metrics->interfaces->ip);
-    //     cJSON_AddStringToObject(interface, "netmask", metrics->interfaces->netmask);
-    //     cJSON_AddNumberToObject(interface, "received_data_amount", (double)metrics->interfaces->received_data_amount);
-    //     cJSON_AddNumberToObject(interface, "transmitted_data_amount", (double)metrics->interfaces->transmitted_data_amount);
+    while (metrics->interfaces != NULL){
+        cJSON *interface = cJSON_CreateObject();
+        if (interface == NULL){
+            log_error("Failed to create 'interface' in JSON\n");
+            return NULL;
+        }
+        cJSON_AddStringToObject(interface, "name", metrics->interfaces->name);
+        cJSON_AddStringToObject(interface, "ip", metrics->interfaces->ip);
+        cJSON_AddStringToObject(interface, "netmask", metrics->interfaces->netmask);
+        cJSON_AddNumberToObject(interface, "received_data_amount", (double)metrics->interfaces->received_data_amount);
+        cJSON_AddNumberToObject(interface, "transmitted_data_amount", (double)metrics->interfaces->transmitted_data_amount);
     
-    //     cJSON_AddItemToArray(network_interfaces, interface);
-    //     metrics->interfaces = metrics->interfaces->next;
-    // }
+        cJSON_AddItemToArray(network_interfaces, interface);
+        metrics->interfaces = metrics->interfaces->next;
+    }
     
     char *payload = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     return payload;
 
-error:
-    cJSON_Delete(root);
-    return NULL;
 }
 
 void free_payload(char *payload){

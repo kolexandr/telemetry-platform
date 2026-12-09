@@ -45,7 +45,7 @@ void print_metrics(struct metrics *metrics){
         return;
     }
 
-    // log_trace(system_time_to_string(metrics->uptime));
+    print_system_time(metrics->uptime);
     print_memory_info(metrics->ram_memory);
     print_interfaces(metrics->interfaces);
     print_cpu_info(&metrics->cpu_usage);
@@ -58,4 +58,5 @@ void free_metrics(struct metrics *metrics){
     }
     log_debug("Metrics are freed");
     free_network_interface(metrics->interfaces);
+    metrics->interfaces = NULL;
 }

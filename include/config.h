@@ -1,10 +1,13 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+enum sampling_mode {
+    MODE_FIXED,
+    MODE_ADAPTIVE
+};
+
 struct arguments {
-    char *p;
-    char *i;
-    char *s;
+    enum sampling_mode mode;
     int daemon;
 };
 

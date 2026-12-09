@@ -17,7 +17,7 @@ void print_cpu_info(struct cpu_usage *cpu_usage){
     // char percentage[20] = sprintf(percentage, "%f", cpu_usage->cpu_percentage);
     // char strncat("Cpu percentage: ", percentage, sizeof(percentage));
 
-    // printf("Cpu percentage: %.2f\n", cpu_usage->cpu_percentage);
+    printf("CPU usage: %.2f%%\n", cpu_usage->cpu_percentage);
     // printf("CPU: %" PRId64 "\n", times->user);
     // printf("CPU: %" PRId64 "\n", times->nice);
     // printf("CPU: %" PRId64 "\n", times->system);
