@@ -36,7 +36,7 @@ before the backend, frontend and simulator are built against them.
   - How irregular samples are aggregated (time-weighted averages, gap handling).
   - Commit: `docs: define telemetry metric semantics`
 
-- [ ] **1.2 `docs/api.md`**
+- [x] **1.2 `docs/api.md`**
   - All `/api/v1` endpoints from AGENTS.md with request/response DTOs (camelCase JSON, ISO 8601 UTC timestamps, bytes, milliseconds).
   - Device authentication (`Authorization: Bearer <api key>`), error format (RFC 9457 problem details).
   - Run config JSON (`config.version`, fixed interval, adaptive intervals, thresholds, upload interval).
