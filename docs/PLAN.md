@@ -139,7 +139,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 
 - [x] **11.1** `prod` profile for Supabase (`SUPABASE_DB_*` env vars from `.env.example`, `sslmode=require`; Flyway owns the schema).
 - [x] **11.2** Dockerfiles (optional).
-- [ ] **11.3** CI workflow (optional).
+- [x] **11.3** CI workflow (optional).
 - [ ] **11.4** Web platform README; final AGENTS.md "Verification" commands.
 
 ---
