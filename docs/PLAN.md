@@ -90,7 +90,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 ## Phase 6: Devices and authentication
 
 - [x] **6.1 Device registration**: `POST /api/v1/devices` generates an API key, stores only its hash, returns the key once. `GET /api/v1/devices`, `GET /api/v1/devices/{deviceId}`.
-- [ ] **6.2 Device API-key authentication** for `/api/v1/ingest/**`; device identity comes only from the credential.
+- [x] **6.2 Device API-key authentication** for `/api/v1/ingest/**`; device identity comes only from the credential.
   - Done when: tests show device A cannot read or write device B's runs.
 
 ---

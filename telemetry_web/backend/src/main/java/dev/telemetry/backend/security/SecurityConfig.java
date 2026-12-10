@@ -1,5 +1,6 @@
 package dev.telemetry.backend.security;
 
+import dev.telemetry.backend.device.DeviceRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -13,11 +14,25 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(OperatorProperties.class)
 public class SecurityConfig {
+
+	@Bean
+	@Order(1)
+	SecurityFilterChain deviceChain(HttpSecurity http, DeviceRepository devices, JsonMapper jsonMapper)
+			throws Exception {
+		http.securityMatcher("/api/v1/ingest/**")
+			.authorizeHttpRequests(auth -> auth.anyRequest().hasRole("DEVICE"))
+			.addFilterBefore(new ApiKeyAuthenticationFilter(devices), BasicAuthenticationFilter.class)
+			.exceptionHandling(ex -> ex.authenticationEntryPoint(new ProblemAuthenticationEntryPoint(jsonMapper)))
+			.csrf(csrf -> csrf.disable())
+			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+		return http.build();
+	}
 
 	@Bean
 	@Order(2)
