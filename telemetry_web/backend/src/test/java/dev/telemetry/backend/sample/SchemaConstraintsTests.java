@@ -3,7 +3,7 @@ package dev.telemetry.backend.sample;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.telemetry.backend.TestcontainersConfiguration;
+import dev.telemetry.backend.IntegrationTest;
 import dev.telemetry.backend.device.Device;
 import dev.telemetry.backend.device.DeviceRepository;
 import dev.telemetry.backend.run.CollectionRun;
@@ -18,16 +18,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
 @Transactional
-class SchemaConstraintsTests {
+class SchemaConstraintsTests extends IntegrationTest {
 
 	private static final Instant T0 = Instant.parse("2026-12-10T08:00:00Z");
 

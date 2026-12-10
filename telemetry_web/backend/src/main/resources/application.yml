@@ -15,9 +15,17 @@ spring:
           time_zone: UTC
   flyway:
     locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
+telemetry:
+  operator:
+    username: ${OPERATOR_USERNAME:operator}
+    password: ${OPERATOR_PASSWORD:}
