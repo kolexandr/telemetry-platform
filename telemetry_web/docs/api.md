@@ -379,6 +379,10 @@ Response:
   "durationMs": 3596000,
   "samplesPerHour": 812.9,
   "intervalMs": { "min": 4998, "median": 5001, "mean": 4432.7, "max": 20004 },
+  "timeAtIntervalMs": [
+    { "intervalMs": 20000, "sampleCount": 90, "totalMs": 1800120 },
+    { "intervalMs": 5000, "sampleCount": 400, "totalMs": 2000400 }
+  ],
   "cpuUsagePct": { "avg": 23.4, "min": 0.5, "max": 98.0 },
   "memoryUsedPct": { "avg": 55.1, "min": 40.2, "max": 81.7, "basis": "free" },
   "network": [ { "interface": "eth0", "rxBytes": 1048576, "txBytes": 524288 } ],
@@ -390,6 +394,10 @@ Response:
   minus the first.
 - `network` totals are sums of the counter increases between consecutive
   samples. Decreases (resets) are skipped.
+- `timeAtIntervalMs` assigns every sample's actual `intervalMs` to the
+  nearest configured interval (`adaptive.intervalsMs`, or `fixedIntervalMs`)
+  and reports the number of samples and the summed interval time per
+  configured interval, largest interval first.
 - Statistics with no data are `null`.
 
 A fixed-versus-adaptive comparison combines two summaries with `series`
