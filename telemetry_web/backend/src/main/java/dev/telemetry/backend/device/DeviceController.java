@@ -1,12 +1,14 @@
 package dev.telemetry.backend.device;
 
 import dev.telemetry.backend.common.PageResponse;
+import dev.telemetry.backend.security.AccountPrincipal;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,8 +28,9 @@ public class DeviceController {
 	}
 
 	@PostMapping
-	public ResponseEntity<CreateDeviceResponse> register(@Valid @RequestBody CreateDeviceRequest request) {
-		CreateDeviceResponse response = devices.register(request);
+	public ResponseEntity<CreateDeviceResponse> register(@AuthenticationPrincipal AccountPrincipal user,
+			@Valid @RequestBody CreateDeviceRequest request) {
+		CreateDeviceResponse response = devices.register(user.id(), request);
 		return ResponseEntity.created(URI.create("/api/v1/devices/" + response.device().id())).body(response);
 	}
 

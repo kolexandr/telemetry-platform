@@ -31,9 +31,14 @@ springdoc:
   swagger-ui:
     path: /swagger-ui
 
+server:
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+
 telemetry:
-  operator:
-    username: ${OPERATOR_USERNAME:operator}
-    password: ${OPERATOR_PASSWORD:}
   cors:
     allowed-origins: ${FRONTEND_ORIGINS:http://localhost:5173}

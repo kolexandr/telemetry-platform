@@ -7,3 +7,10 @@ spring:
       maximum-pool-size: ${DB_POOL_SIZE:5}
   flyway:
     clean-disabled: true
+
+server:
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        secure: true

@@ -3,7 +3,6 @@ package dev.telemetry.backend.series;
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.nullValue;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -144,7 +143,7 @@ class SeriesControllerTests extends IntegrationTest {
 
 	private ResultActions series(String query) throws Exception {
 		return mvc.perform(get("/api/v1/runs/" + runId + "/series?" + query)
-			.with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD)));
+			.with(operator()));
 	}
 
 	private void upload(String... samples) throws Exception {

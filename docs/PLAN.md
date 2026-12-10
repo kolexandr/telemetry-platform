@@ -151,8 +151,8 @@ sign-up with email and password, each user sees only their own devices, and
 the shared `OPERATOR_*` login is removed. Devices keep authenticating with
 API keys.
 
-- [ ] **12.1 Users table**: `V4` adds `users` (email unique case-insensitively, BCrypt hash) and nullable `devices.owner_id`; entity, repository, constraint tests.
-- [ ] **12.2 Register, login, logout**: `POST /api/v1/auth/register`, form login at `/api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `GET /api/v1/auth/csrf`; server session in an HttpOnly cookie, CSRF token cookie + `X-XSRF-TOKEN` header, session id rotated on login. Remove `OPERATOR_*`. Devices pre-dating accounts go to the first registered user.
+- [x] **12.1 Users table**: `V4` adds `users` (email unique case-insensitively, BCrypt hash) and nullable `devices.owner_id`; entity, repository, constraint tests.
+- [x] **12.2 Register, login, logout**: `POST /api/v1/auth/register`, form login at `/api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `GET /api/v1/auth/csrf`; server session in an HttpOnly cookie, CSRF token cookie + `X-XSRF-TOKEN` header, session id rotated on login. Remove `OPERATOR_*`. Devices pre-dating accounts go to the first registered user.
 - [ ] **12.3 Ownership**: devices, runs, samples, series and summaries are visible only to the device's owner; anything else is `404`. Tests with two users.
 - [ ] **12.4 Frontend**: register and login pages, session restored on reload, log out; dev server and nginx proxy `/api` so the cookie is first-party.
 - [ ] **12.5 Simulator and docs**: simulator logs in with `TELEMETRY_EMAIL` / `TELEMETRY_PASSWORD` to register devices; update `docs/api.md`, README, AGENTS.md, `.env.example`.

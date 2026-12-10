@@ -2,7 +2,6 @@ package dev.telemetry.backend.common;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -22,7 +21,7 @@ class ErrorAndOpenApiTests extends IntegrationTest {
 
 	@Test
 	void malformedJsonIsProblemDetail() throws Exception {
-		mvc.perform(post("/api/v1/devices").with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD))
+		mvc.perform(post("/api/v1/devices").with(operator())
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{not json")).andExpect(status().isBadRequest())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -32,21 +31,21 @@ class ErrorAndOpenApiTests extends IntegrationTest {
 
 	@Test
 	void invalidPathVariableIsBadRequest() throws Exception {
-		mvc.perform(get("/api/v1/devices/not-a-uuid").with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD)))
+		mvc.perform(get("/api/v1/devices/not-a-uuid").with(operator()))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[0].field").value("deviceId"));
 	}
 
 	@Test
 	void queryParameterViolationsListFields() throws Exception {
-		mvc.perform(get("/api/v1/devices?size=0").with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD)))
+		mvc.perform(get("/api/v1/devices?size=0").with(operator()))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[0].field").value("size"));
 	}
 
 	@Test
 	void unknownRouteIsNotFoundProblem() throws Exception {
-		mvc.perform(get("/api/v1/nothing-here").with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD)))
+		mvc.perform(get("/api/v1/nothing-here").with(operator()))
 			.andExpect(status().isNotFound())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
 	}

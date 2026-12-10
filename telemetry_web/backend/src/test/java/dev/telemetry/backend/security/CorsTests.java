@@ -19,9 +19,10 @@ class CorsTests extends IntegrationTest {
 	void allowsConfiguredFrontendOrigin() throws Exception {
 		mvc.perform(options("/api/v1/devices").header(HttpHeaders.ORIGIN, "http://localhost:5173")
 			.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
-			.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization"))
+			.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "x-xsrf-token"))
 			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
+			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"))
+			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true"));
 	}
 
 	@Test

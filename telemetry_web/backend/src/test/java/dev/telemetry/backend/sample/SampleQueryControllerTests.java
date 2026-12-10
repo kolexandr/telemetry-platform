@@ -1,7 +1,6 @@
 package dev.telemetry.backend.sample;
 
 import static org.hamcrest.Matchers.nullValue;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -77,11 +76,11 @@ class SampleQueryControllerTests extends IntegrationTest {
 		page("from=2026-12-10T09:00:00Z&to=2026-12-10T08:00:00Z").andExpect(status().isBadRequest());
 		page("from=yesterday").andExpect(status().isBadRequest());
 		mvc.perform(get("/api/v1/runs/" + UUID.randomUUID() + "/samples")
-			.with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD))).andExpect(status().isNotFound());
+			.with(operator())).andExpect(status().isNotFound());
 	}
 
 	private ResultActions page(String query) throws Exception {
 		return mvc.perform(get("/api/v1/runs/" + runId + "/samples?" + query)
-			.with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD)));
+			.with(operator()));
 	}
 }

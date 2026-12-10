@@ -1,6 +1,5 @@
 package dev.telemetry.backend.run;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -90,6 +89,6 @@ class RunQueryControllerTests extends IntegrationTest {
 	}
 
 	private ResultActions operator(MockHttpServletRequestBuilder request) throws Exception {
-		return mvc.perform(request.with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD)));
+		return mvc.perform(request.with(operator()));
 	}
 }

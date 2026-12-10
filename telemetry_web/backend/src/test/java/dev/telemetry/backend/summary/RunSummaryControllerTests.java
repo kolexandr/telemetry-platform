@@ -3,7 +3,6 @@ package dev.telemetry.backend.summary;
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.nullValue;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -90,12 +89,12 @@ class RunSummaryControllerTests extends IntegrationTest {
 	@Test
 	void unknownRunIsNotFound() throws Exception {
 		mvc.perform(get("/api/v1/runs/" + UUID.randomUUID() + "/summary")
-			.with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD))).andExpect(status().isNotFound());
+			.with(operator())).andExpect(status().isNotFound());
 	}
 
 	private ResultActions summary() throws Exception {
 		return mvc.perform(
-				get("/api/v1/runs/" + runId + "/summary").with(httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD)));
+				get("/api/v1/runs/" + runId + "/summary").with(operator()));
 	}
 
 	private void upload(String... samples) throws Exception {

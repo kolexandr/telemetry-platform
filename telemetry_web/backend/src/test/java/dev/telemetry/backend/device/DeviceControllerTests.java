@@ -80,11 +80,7 @@ class DeviceControllerTests extends IntegrationTest {
 	void operatorEndpointsRequireCredentials() throws Exception {
 		mvc.perform(get("/api/v1/devices")).andExpect(status().isUnauthorized())
 			.andExpect(header().doesNotExist("WWW-Authenticate"));
-		mvc.perform(get("/api/v1/devices").with(httpBasic(OPERATOR_USERNAME, "wrong")))
+		mvc.perform(get("/api/v1/devices").with(httpBasic("someone@example.com", "wrong")))
 			.andExpect(status().isUnauthorized());
-	}
-
-	private static org.springframework.test.web.servlet.request.RequestPostProcessor operator() {
-		return httpBasic(OPERATOR_USERNAME, OPERATOR_PASSWORD);
 	}
 }
