@@ -3,7 +3,7 @@ import json
 import os
 import sys
 
-from telemetry_sim.client import ApiClient, ApiError
+from telemetry_sim.client import ApiClient, ApiError, UserSession
 from telemetry_sim.retry import RetriesExhausted
 from telemetry_sim.runner import RunSettings, simulate
 from telemetry_sim.sampler import default_start, generate_samples, run_config
@@ -18,13 +18,13 @@ def build_parser():
                         help="device API key (env TELEMETRY_API_KEY)")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    register = commands.add_parser("register", help="register a device with operator credentials and print its API key")
+    register = commands.add_parser("register", help="log in to your account, register a device and print its API key")
     register.add_argument("name")
     register.add_argument("--hostname")
-    register.add_argument("--username", default=os.environ.get("OPERATOR_USERNAME"),
-                          help="operator user (env OPERATOR_USERNAME)")
-    register.add_argument("--password", default=os.environ.get("OPERATOR_PASSWORD"),
-                          help="operator password (env OPERATOR_PASSWORD)")
+    register.add_argument("--email", default=os.environ.get("TELEMETRY_EMAIL"),
+                          help="dashboard account email (env TELEMETRY_EMAIL)")
+    register.add_argument("--password", default=os.environ.get("TELEMETRY_PASSWORD"),
+                          help="dashboard account password (env TELEMETRY_PASSWORD)")
 
     for name, help_text in (("generate", "print generated samples as JSON lines without contacting the backend"),
                             ("run", "create a run, upload its samples and finish it")):
@@ -74,10 +74,13 @@ def main(argv=None):
 
 
 def register(args):
-    if not args.username or not args.password:
-        print("error: operator credentials are required (--username/--password or OPERATOR_*)", file=sys.stderr)
+    if not args.email or not args.password:
+        print("error: account credentials are required (--email/--password or TELEMETRY_EMAIL/TELEMETRY_PASSWORD)",
+              file=sys.stderr)
         return 2
-    _, body = ApiClient(args.base_url).register_device(args.name, args.username, args.password, args.hostname)
+    session = UserSession(args.base_url)
+    session.login(args.email, args.password)
+    _, body = session.register_device(args.name, args.hostname)
     print(json.dumps(body, indent=2))
     print(f"\nexport TELEMETRY_API_KEY={body['apiKey']}", file=sys.stderr)
     return 0

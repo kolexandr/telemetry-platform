@@ -6,7 +6,7 @@ will (`docs/api.md`). Python 3.10+, standard library only.
 Run from `telemetry_web/simulator/`:
 
 ```sh
-python3 -m telemetry_sim register lab-sim          # needs OPERATOR_USERNAME / OPERATOR_PASSWORD
+python3 -m telemetry_sim register lab-sim          # logs in with TELEMETRY_EMAIL / TELEMETRY_PASSWORD
 export TELEMETRY_API_KEY=tlm_...                    # printed by the command above
 python3 -m telemetry_sim generate --mode adaptive --duration 600 | head   # samples, no backend needed
 python3 -m telemetry_sim run --mode fixed --scenario idle-stress-idle --seed 7
@@ -37,4 +37,6 @@ python3 -m unittest discover -s tests               # tests
   `--without-available` reports no available memory, like the current agent.
 
 Settings come from arguments or environment variables: `TELEMETRY_BASE_URL`
-(default `http://localhost:8080`) and `TELEMETRY_API_KEY`.
+(default `http://localhost:8080`), `TELEMETRY_API_KEY`, and for `register` a
+dashboard account in `TELEMETRY_EMAIL` / `TELEMETRY_PASSWORD` (`--email`,
+`--password`).

@@ -71,7 +71,7 @@ assuming a component has been implemented.
 ### Simulator (run from `telemetry_web/simulator/`)
 
 - Tests: `python3 -m unittest discover -s tests`
-- Register a device: `python3 -m telemetry_sim register <name>` (needs `OPERATOR_*`)
+- Register a device: `python3 -m telemetry_sim register <name>` (needs a dashboard account in `TELEMETRY_EMAIL` / `TELEMETRY_PASSWORD`)
 - Upload a run: `python3 -m telemetry_sim run --mode fixed|adaptive --scenario idle-stress-idle --seed 7`
 
 ### Local run (run from `telemetry_web/`)
@@ -80,14 +80,14 @@ assuming a component has been implemented.
 - Backend: `cd backend && ./mvnw spring-boot:run` (reads `../.env` itself via `spring.config.import`; exported variables take precedence)
 - Health check: `curl localhost:8080/actuator/health` returns `{"status":"UP",...}`.
 - API docs: `http://localhost:8080/swagger-ui` (contract: `docs/api.md`).
-- `.env` (template `.env.example`): `LOCAL_DB_*` is read by both docker compose and the backend; `SUPABASE_DB_*` by the `prod` profile; `OPERATOR_*` is the dashboard login; `FRONTEND_ORIGINS` the CORS allow-list; `TELEMETRY_*` the simulator. Tests need none of them. The simulator reads only exported variables: `set -a; . ./.env; set +a` first.
+- `.env` (template `.env.example`): `LOCAL_DB_*` is read by both docker compose and the backend; `SUPABASE_DB_*` by the `prod` profile; `TELEMETRY_EMAIL` / `TELEMETRY_PASSWORD` is a dashboard account for the simulator; `FRONTEND_ORIGINS` the CORS allow-list; `TELEMETRY_*` the simulator. Tests need none of them. The simulator reads only exported variables: `set -a; . ./.env; set +a` first.
 - If port 5432 is taken (e.g. a host PostgreSQL service), set `LOCAL_DB_PORT` to a free port, e.g. 5433.
 
 ### Hosted run and images
 
-- Supabase: `SPRING_PROFILES_ACTIVE=prod` with `SUPABASE_DB_*` and `OPERATOR_*` set; Flyway migrates on start-up.
-- Images: `docker build -t telemetry-backend backend` and
-  `docker build -t telemetry-frontend --build-arg VITE_API_BASE_URL=<backend url> frontend`.
+- Supabase: `SPRING_PROFILES_ACTIVE=prod` with `SUPABASE_DB_*` set; Flyway migrates on start-up. The prod profile marks the session cookie `Secure`, so serve it over HTTPS.
+- Images: `docker build -t telemetry-backend backend` and `docker build -t telemetry-frontend frontend`;
+  run the frontend with `-e BACKEND_URL=<backend url>`: nginx forwards `/api` there.
 - CI: `.github/workflows/web-platform.yml` runs the three test suites on every change under `telemetry_web/`.
 
 ## Initial database model
@@ -228,7 +228,14 @@ Use explicit request/response DTOs; do not expose JPA entities.
 
 Initial endpoints:
 
-Dashboard/operator:
+Accounts (see `docs/api.md`, "User accounts and sessions"):
+- POST /api/v1/auth/register
+- POST /api/v1/auth/login
+- POST /api/v1/auth/logout
+- GET /api/v1/auth/me
+- GET /api/v1/auth/csrf
+
+Dashboard (logged-in user, own devices only):
 - POST /api/v1/devices
 - GET /api/v1/devices
 - GET /api/v1/devices/{deviceId}

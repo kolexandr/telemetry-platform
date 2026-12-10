@@ -17,11 +17,13 @@ term paper "Adaptive Telemetry in Resource-Constrained Linux Systems".
 ```
 device / simulator ──Bearer API key──▶ /api/v1/ingest/**  ┐
                                                           ├─ Spring Boot ── PostgreSQL (local Docker or Supabase)
-dashboard (browser) ──operator login──▶ /api/v1/**        ┘
+dashboard (browser) ──user session───▶ /api/v1/**        ┘
 ```
 
-- A device is registered by the operator and receives an API key once. The
-  key identifies the device; it can only write to its own runs.
+- Users create an account on the dashboard and log in; each user sees only
+  their own devices.
+- A device is registered by a user and receives an API key once. The key
+  identifies the device; it can only write to its own runs.
 - A **run** is one collection session with one sampling configuration (fixed
   or adaptive). Samples are uploaded in batches; retries are safe because
   `(run, sequenceNumber)` identifies a sample and stored samples never change.
@@ -39,19 +41,26 @@ cp .env.example .env                 # then set passwords; LOCAL_DB_PORT if 5432
 docker compose up -d --wait          # PostgreSQL
 (cd backend && ./mvnw spring-boot:run) &   # reads telemetry_web/.env itself
 
+cd frontend
+cp .env.example .env
+npm ci && npm run dev                # http://localhost:5173, forwards /api to the backend
+```
+
+Open http://localhost:5173, choose **Create one** and register an account.
+Put the same email and password into `TELEMETRY_EMAIL` / `TELEMETRY_PASSWORD`
+in `.env`, then in another terminal:
+
+```sh
+cd telemetry_web
 set -a; . ./.env; set +a             # the simulator reads exported variables
 cd simulator
 python3 -m telemetry_sim register lab-sim        # prints TELEMETRY_API_KEY
 export TELEMETRY_API_KEY=tlm_...
 python3 -m telemetry_sim run --mode fixed    --scenario idle-stress-idle --seed 7
 python3 -m telemetry_sim run --mode adaptive --scenario idle-stress-idle --seed 7
-
-cd ../frontend
-cp .env.example .env
-npm ci && npm run dev                # http://localhost:5173, log in with OPERATOR_*
 ```
 
-Open the device, tick the two runs and choose **Compare selected runs**.
+Reload the dashboard, open the device, tick the two runs and choose **Compare selected runs**.
 
 ## Tests
 
@@ -67,3 +76,6 @@ Set `SUPABASE_DB_*` from the dashboard's Session pooler connection and start
 the backend with `SPRING_PROFILES_ACTIVE=prod`. Flyway creates the schema;
 all tables have row-level security enabled without policies, so Supabase's
 own Data API cannot read them, while the backend (table owner) can.
+
+The `prod` profile marks the session cookie `Secure`, so serve the dashboard
+over HTTPS; the frontend image forwards `/api` to `BACKEND_URL`.

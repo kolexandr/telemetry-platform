@@ -17,7 +17,7 @@ class CliTest(unittest.TestCase):
             args = cli.build_parser().parse_args(["--base-url", "http://arg", "register", "dev"])
         self.assertEqual(args.base_url, "http://arg")
 
-    def test_register_requires_operator_credentials(self):
+    def test_register_requires_account_credentials(self):
         with mock.patch.dict("os.environ", {}, clear=True):
             self.assertEqual(cli.main(["register", "dev"]), 2)
 
