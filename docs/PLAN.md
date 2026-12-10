@@ -57,7 +57,7 @@ before the backend, frontend and simulator are built against them.
 
 ## Phase 3: Backend skeleton (Java 21, Spring Boot, Maven)
 
-- [ ] **3.1 Scaffold the Spring Boot project**
+- [x] **3.1 Scaffold the Spring Boot project**
   - `backend/` with Web, Validation, Data JPA, PostgreSQL, Flyway, Actuator, Security; Maven wrapper; `java.version` 21.
   - `application.yml`: datasource from env vars, `ddl-auto=validate`, `open-in-view=false`, JDBC time zone UTC.
   - Commit: `feat(backend): scaffold spring boot project`
