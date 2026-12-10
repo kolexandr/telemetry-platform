@@ -1,4 +1,4 @@
-import type { Device, Page, Run, RunSummary, Series } from '../api'
+import type { Device, Page, Run, RunSummary, Series, User } from '../api'
 
 type Handler = (url: URL, init: RequestInit) => { status: number; body: unknown }
 
@@ -9,6 +9,23 @@ export const device: Device = {
   description: null,
   createdAt: '2026-12-10T08:00:00Z',
   lastReceivedAt: '2026-12-10T09:00:00Z',
+}
+
+export const user: User = { id: 'u1', email: 'ada@example.com' }
+
+export const csrfRoute = {
+  'GET /api/v1/auth/csrf': () => {
+    document.cookie = 'XSRF-TOKEN=token-1; path=/'
+    return { status: 204, body: null }
+  },
+}
+
+export function loggedIn(): Record<string, unknown> {
+  return { ...csrfRoute, 'GET /api/v1/auth/me': user }
+}
+
+export function loggedOut(): Record<string, unknown> {
+  return { ...csrfRoute, 'GET /api/v1/auth/me': () => ({ status: 401, body: { status: 401 } }) }
 }
 
 export function run(id: string, mode: 'fixed' | 'adaptive'): Run {
@@ -84,6 +101,7 @@ export function fakeFetch(routes: Record<string, unknown | Handler>) {
     }
     const { status, body } =
       typeof route === 'function' ? (route as Handler)(url, init) : { status: 200, body: route }
+    if (status === 204) return new Response(null, { status })
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
   }
   return { impl: impl as typeof fetch, calls }

@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { ApiError } from '../api'
 import { useAuth } from '../auth/authContext'
 
 export function LoginPage() {
   const { login } = useAuth()
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -14,10 +15,9 @@ export function LoginPage() {
     setBusy(true)
     setError(null)
     try {
-      await login({ username, password })
+      await login(email, password)
     } catch (e) {
-      setError(e instanceof ApiError && e.status === 401 ? 'Wrong username or password' : String((e as Error).message))
-    } finally {
+      setError(e instanceof ApiError && e.status === 401 ? 'Wrong email or password' : (e as Error).message)
       setBusy(false)
     }
   }
@@ -26,9 +26,10 @@ export function LoginPage() {
     <main className="login">
       <h1>Telemetry</h1>
       <form onSubmit={submit} className="card">
+        <h2>Log in</h2>
         <label>
-          Operator
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+          Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
         <label>
           Password
@@ -48,7 +49,9 @@ export function LoginPage() {
         <button type="submit" disabled={busy}>
           Log in
         </button>
-        <p className="muted small">Credentials stay in memory and are forgotten when the page is reloaded.</p>
+        <p className="muted small">
+          No account yet? <Link to="/register">Create one</Link>
+        </p>
       </form>
     </main>
   )

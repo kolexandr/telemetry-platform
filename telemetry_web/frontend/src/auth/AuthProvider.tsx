@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { apiBaseUrl, createApiClient, type ApiClient, type Credentials } from '../api'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { apiBaseUrl, createApiClient, type User } from '../api'
 import { AuthContext, type AuthState } from './authContext'
 
 interface Props {
@@ -9,22 +9,52 @@ interface Props {
 }
 
 export function AuthProvider({ children, baseUrl = apiBaseUrl, fetchImpl }: Props) {
-  const [session, setSession] = useState<{ client: ApiClient; username: string } | null>(null)
+  const [user, setUser] = useState<User | null>(null)
+  const [checking, setChecking] = useState(true)
 
-  const login = useCallback(
-    async (credentials: Credentials) => {
-      const client = createApiClient(baseUrl, credentials, fetchImpl)
-      await client.listDevices(0, 1)
-      setSession({ client, username: credentials.username })
-    },
+  const client = useMemo(
+    () => createApiClient(baseUrl, { fetchImpl, onUnauthorized: () => setUser(null) }),
     [baseUrl, fetchImpl],
   )
 
-  const logout = useCallback(() => setSession(null), [])
+  useEffect(() => {
+    let active = true
+    client
+      .me()
+      .then((me) => active && setUser(me))
+      .catch(() => active && setUser(null))
+      .finally(() => active && setChecking(false))
+    return () => {
+      active = false
+    }
+  }, [client])
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      setUser(await client.login(email, password))
+    },
+    [client],
+  )
+
+  const register = useCallback(
+    async (email: string, password: string) => {
+      await client.register(email, password)
+      setUser(await client.login(email, password))
+    },
+    [client],
+  )
+
+  const logout = useCallback(async () => {
+    try {
+      await client.logout()
+    } finally {
+      setUser(null)
+    }
+  }, [client])
 
   const value = useMemo<AuthState>(
-    () => ({ client: session?.client ?? null, username: session?.username ?? null, login, logout }),
-    [session, login, logout],
+    () => ({ client, user, checking, login, register, logout }),
+    [client, user, checking, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

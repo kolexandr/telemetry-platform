@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { ApiClient, Credentials } from '../api'
+import type { ApiClient, User } from '../api'
 
 export interface AuthState {
-  client: ApiClient | null
-  username: string | null
-  login(credentials: Credentials): Promise<void>
-  logout(): void
+  client: ApiClient
+  user: User | null
+  checking: boolean
+  login(email: string, password: string): Promise<void>
+  register(email: string, password: string): Promise<void>
+  logout(): Promise<void>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
@@ -17,7 +19,5 @@ export function useAuth(): AuthState {
 }
 
 export function useClient(): ApiClient {
-  const { client } = useAuth()
-  if (!client) throw new Error('Not logged in')
-  return client
+  return useAuth().client
 }

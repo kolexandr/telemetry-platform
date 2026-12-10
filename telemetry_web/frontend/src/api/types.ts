@@ -11,6 +11,11 @@ export interface Page<T> {
   totalPages: number
 }
 
+export interface User {
+  id: Uuid
+  email: string
+}
+
 export interface Device {
   id: Uuid
   name: string
