@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import type { Run } from '../api'
 import { useClient } from '../auth/authContext'
+import { RunCharts } from '../components/RunCharts'
 import { ErrorMessage, Loading } from '../components/Status'
 import { SummaryTable } from '../components/SummaryTable'
 import { formatDuration, formatTime } from '../lib/format'
@@ -29,6 +30,7 @@ export function RunPage() {
         {run.data.agentVersion && ` · agent ${run.data.agentVersion}`}
       </p>
       <ConfigView run={run.data} />
+      {summary.data && <RunCharts run={run.data} interfaces={summary.data.network.map((n) => n.interface)} />}
       <section className="card">
         <h2>Summary</h2>
         {summary.error && <ErrorMessage error={summary.error} />}
