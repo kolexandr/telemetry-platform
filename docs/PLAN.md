@@ -102,7 +102,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
   - ≤ 500 samples, request-body size limit, validate the whole batch first, one transaction.
   - `INSERT … ON CONFLICT (run_id, sequence_number) DO NOTHING` (safe under concurrency, never overwrites); return inserted and duplicate counts; update `devices.last_received_at`.
 - [x] **7.3 Ingestion tests**: happy path, retried batch, concurrent duplicates, out-of-order upload, nulls, oversize batch, wrong device.
-- [ ] **7.4 Errors and OpenAPI**: `@RestControllerAdvice` with `ProblemDetail`; springdoc at `/swagger-ui`.
+- [x] **7.4 Errors and OpenAPI**: `@RestControllerAdvice` with `ProblemDetail`; springdoc at `/swagger-ui`.
 
 ---
 

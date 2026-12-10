@@ -51,7 +51,7 @@ public class SecurityConfig {
 	@Order(3)
 	SecurityFilterChain publicChain(HttpSecurity http) throws Exception {
 		http.authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health/**", "/actuator/info",
-				"/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
+				"/swagger-ui", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
 			.permitAll()
 			.anyRequest()
 			.denyAll())

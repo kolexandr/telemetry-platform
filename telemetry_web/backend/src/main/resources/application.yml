@@ -25,6 +25,10 @@ management:
       exposure:
         include: health,info
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+
 telemetry:
   operator:
     username: ${OPERATOR_USERNAME:operator}

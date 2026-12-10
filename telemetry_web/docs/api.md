@@ -19,6 +19,8 @@ in [metrics.md](metrics.md).
 - IDs: devices and runs are UUIDs (lower-case, hyphenated).
 - Request bodies are `application/json`. Errors are
   `application/problem+json` (see [Errors](#errors)).
+- The running backend serves OpenAPI at `/v3/api-docs` and Swagger UI at
+  `/swagger-ui` (both public). This document stays the reference contract.
 
 ## Authentication
 
