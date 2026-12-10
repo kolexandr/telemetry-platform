@@ -8,8 +8,26 @@ Run from `telemetry_web/simulator/`:
 ```sh
 python3 -m telemetry_sim register lab-sim          # needs OPERATOR_USERNAME / OPERATOR_PASSWORD
 export TELEMETRY_API_KEY=tlm_...                    # printed by the command above
+python3 -m telemetry_sim generate --mode adaptive --duration 600 | head   # samples, no backend needed
+python3 -m telemetry_sim run --mode fixed --scenario idle-stress-idle --seed 7
+python3 -m telemetry_sim run --mode adaptive --scenario idle-stress-idle --seed 7
 python3 -m unittest discover -s tests               # tests
 ```
+
+- Runs with the same `--seed` and `--scenario` see the same workload, so a
+  fixed and an adaptive run can be compared sample for sample.
+- Fixed mode samples every 15 s. Adaptive mode follows the agent's rule
+  (`telemetry_agent/src/main.c`): a rise of at least 20 percentage points in
+  CPU or used memory (`total - free`) since the previous sample shortens the
+  interval one step (20 → 10 → 5 s); anything else lengthens it one step.
+  Reaching 5 s therefore needs two consecutive rises, which the
+  `idle-stress-idle` scenario produces with an 80-point ramp over 32 s.
+- `--time-scale 60` plays one simulated minute per real second; the default
+  `0` does not wait. The run start is backdated so that no sample is measured
+  after it is uploaded.
+- The workload has CPU random walk with spikes, increasing interface counters
+  with occasional resets, and occasional missing CPU readings.
+  `--without-available` reports no available memory, like the current agent.
 
 Settings come from arguments or environment variables: `TELEMETRY_BASE_URL`
 (default `http://localhost:8080`) and `TELEMETRY_API_KEY`.

@@ -4,6 +4,9 @@ import os
 import sys
 
 from telemetry_sim.client import ApiClient, ApiError
+from telemetry_sim.runner import RunSettings, simulate
+from telemetry_sim.sampler import default_start, generate_samples, run_config
+from telemetry_sim.workload import Workload, WorkloadSettings
 
 
 def build_parser():
@@ -22,7 +25,33 @@ def build_parser():
     register.add_argument("--password", default=os.environ.get("OPERATOR_PASSWORD"),
                           help="operator password (env OPERATOR_PASSWORD)")
 
+    for name, help_text in (("generate", "print generated samples as JSON lines without contacting the backend"),
+                            ("run", "create a run, upload its samples and finish it")):
+        command = commands.add_parser(name, help=help_text)
+        add_workload_arguments(command)
+
     return parser
+
+
+def add_workload_arguments(parser):
+    parser.add_argument("--mode", choices=("fixed", "adaptive"), default="fixed")
+    parser.add_argument("--duration", type=int, default=3600, help="simulated run length in seconds")
+    parser.add_argument("--seed", type=int, default=1, help="same seed = same workload for fixed and adaptive runs")
+    parser.add_argument("--scenario", choices=("random", "idle-stress-idle"), default="random")
+    parser.add_argument("--spikes-per-hour", type=float, default=6.0)
+    parser.add_argument("--without-available", action="store_true",
+                        help="report no available memory, like the current agent (sysinfo only)")
+    parser.add_argument("--time-scale", type=float, default=0.0,
+                        help="simulated seconds per real second; 0 = no waiting (default)")
+    parser.add_argument("--upload-interval", type=int, default=60, help="simulated seconds between uploads")
+    parser.add_argument("--batch-size", type=int, default=500, help="maximum samples per request (1-500)")
+    parser.add_argument("--name", help="run name (default: '<mode> <scenario> seed <seed>')")
+
+
+def workload_from(args):
+    return Workload(WorkloadSettings(duration_s=args.duration, seed=args.seed, scenario=args.scenario,
+                                     spikes_per_hour=args.spikes_per_hour,
+                                     with_available=not args.without_available))
 
 
 def main(argv=None):
@@ -30,6 +59,10 @@ def main(argv=None):
     try:
         if args.command == "register":
             return register(args)
+        if args.command == "generate":
+            return generate(args)
+        if args.command == "run":
+            return run(args)
     except ApiError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -43,4 +76,24 @@ def register(args):
     _, body = ApiClient(args.base_url).register_device(args.name, args.username, args.password, args.hostname)
     print(json.dumps(body, indent=2))
     print(f"\nexport TELEMETRY_API_KEY={body['apiKey']}", file=sys.stderr)
+    return 0
+
+
+def generate(args):
+    started_at = default_start(args.duration, args.time_scale)
+    print(json.dumps({"mode": args.mode, "config": run_config(args.mode, args.upload_interval * 1000, args.batch_size)}))
+    for sample in generate_samples(args.mode, workload_from(args), started_at, args.seed):
+        print(json.dumps(sample))
+    return 0
+
+
+def run(args):
+    if not 1 <= args.batch_size <= 500:
+        print("error: --batch-size must be between 1 and 500", file=sys.stderr)
+        return 2
+    settings = RunSettings(mode=args.mode, name=args.name or f"{args.mode} {args.scenario} seed {args.seed}",
+                           scenario=args.scenario, seed=args.seed, time_scale=args.time_scale,
+                           upload_interval_s=args.upload_interval, max_batch_samples=args.batch_size)
+    client = ApiClient(args.base_url, args.api_key)
+    simulate(client, workload_from(args), settings, default_start(args.duration, args.time_scale))
     return 0
