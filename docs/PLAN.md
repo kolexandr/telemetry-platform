@@ -120,7 +120,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 
 - [x] **9.1 Scaffold** (one language, kept for good); backend URL and API key from env/args.
 - [x] **9.2 Generate telemetry**: CPU/RAM random walk with spikes, monotonically increasing interface counters, occasional counter reset and missing values; fixed 15 s vs adaptive 20 → 10 → 5 s (≥ 20 pp rise); time compression flag.
-- [ ] **9.3 Batching and retries**: same `sequenceNumber` on retry; flag to resend a batch deliberately.
+- [x] **9.3 Batching and retries**: same `sequenceNumber` on retry; flag to resend a batch deliberately.
 
 ---
 

@@ -25,6 +25,13 @@ python3 -m unittest discover -s tests               # tests
 - `--time-scale 60` plays one simulated minute per real second; the default
   `0` does not wait. The run start is backdated so that no sample is measured
   after it is uploaded.
+- Uploads happen every `--upload-interval` simulated seconds in batches of
+  at most `--batch-size` samples. Timeouts, network errors, `429` and `5xx`
+  are retried with exponential backoff (`--retries`), always with the same
+  samples and sequence numbers; `4xx` responses are not retried. A batch that
+  still fails stays buffered for the next upload.
+- `--resend-every N` uploads every Nth batch twice; the backend reports those
+  samples as duplicates and stores nothing twice.
 - The workload has CPU random walk with spikes, increasing interface counters
   with occasional resets, and occasional missing CPU readings.
   `--without-available` reports no available memory, like the current agent.

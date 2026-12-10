@@ -4,6 +4,7 @@ import os
 import sys
 
 from telemetry_sim.client import ApiClient, ApiError
+from telemetry_sim.retry import RetriesExhausted
 from telemetry_sim.runner import RunSettings, simulate
 from telemetry_sim.sampler import default_start, generate_samples, run_config
 from telemetry_sim.workload import Workload, WorkloadSettings
@@ -46,6 +47,9 @@ def add_workload_arguments(parser):
     parser.add_argument("--upload-interval", type=int, default=60, help="simulated seconds between uploads")
     parser.add_argument("--batch-size", type=int, default=500, help="maximum samples per request (1-500)")
     parser.add_argument("--name", help="run name (default: '<mode> <scenario> seed <seed>')")
+    parser.add_argument("--retries", type=int, default=5, help="attempts per request before giving up")
+    parser.add_argument("--resend-every", type=int, default=0, metavar="N",
+                        help="deliberately upload every Nth batch twice to show duplicate handling")
 
 
 def workload_from(args):
@@ -63,7 +67,7 @@ def main(argv=None):
             return generate(args)
         if args.command == "run":
             return run(args)
-    except ApiError as error:
+    except (ApiError, RetriesExhausted) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     return 2
@@ -93,7 +97,8 @@ def run(args):
         return 2
     settings = RunSettings(mode=args.mode, name=args.name or f"{args.mode} {args.scenario} seed {args.seed}",
                            scenario=args.scenario, seed=args.seed, time_scale=args.time_scale,
-                           upload_interval_s=args.upload_interval, max_batch_samples=args.batch_size)
+                           upload_interval_s=args.upload_interval, max_batch_samples=args.batch_size,
+                           retry_attempts=max(1, args.retries), resend_every=max(0, args.resend_every))
     client = ApiClient(args.base_url, args.api_key)
     simulate(client, workload_from(args), settings, default_start(args.duration, args.time_scale))
     return 0
