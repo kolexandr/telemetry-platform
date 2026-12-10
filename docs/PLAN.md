@@ -79,7 +79,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 
 ## Phase 5: Domain layer
 
-- [ ] **5.1 JPA entities and repositories**
+- [x] **5.1 JPA entities and repositories**
   - `Device`, `CollectionRun`, `Sample`, `SampleInterface`; `Instant` timestamps; JSONB config mapping.
   - Done when: context loads with `ddl-auto=validate`.
 - [ ] **5.2 Repository and constraint tests**
