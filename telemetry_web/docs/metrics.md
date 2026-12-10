@@ -149,8 +149,12 @@ Null when `Σ weight_i = 0`.
   at most 2,000 points (`bucket_ms = ceil(range_ms / max_points)`, never
   smaller than 1,000 ms).
 - Each bucket returns `avg` (time-weighted, using only the portion of each
-  hold interval that falls inside the bucket), `min`, `max` and `count`
-  (raw samples inside the bucket).
+  hold interval that falls inside the bucket), `min` and `max` (over the
+  values whose hold or rate interval overlaps the bucket, so a value held
+  from an earlier sample counts) and `count` (raw samples whose position is
+  inside the bucket).
+- On the `time` axis a hold interval starts at `measured_at` and lasts the
+  monotonic `elapsed_ms` difference, so wall-clock jumps do not stretch it.
 - A bucket with no weighted time returns null values (a gap), never 0.
 - When the range is small enough, raw points are returned instead of
   buckets.

@@ -353,6 +353,10 @@ Response:
 }
 ```
 
+- With `axis=time` each point carries `t` and `elapsedMs = null`; with
+  `axis=elapsed` it carries `elapsedMs` and `t = null`.
+- Without `from`/`to` the range runs from the first to the last sample
+  (inclusive). An empty run returns `points: []`.
 - `bucketMs` is `null` when the range holds no more than `maxPoints` samples.
   Then each point is one raw sample (`avg = min = max = value`, `count = 1`).
 - Otherwise each point is a bucket starting at `t` (or `elapsedMs`), with a
