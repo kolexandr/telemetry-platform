@@ -130,7 +130,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 - [x] **10.2 Shared typed API client** in `src/api/`, types mirroring `docs/api.md`.
 - [x] **10.3 Device and run pages**.
 - [x] **10.4 Historical charts**: real time axis, gaps shown as gaps, range picker, labelled used-memory definition.
-- [ ] **10.5 Fixed vs adaptive comparison view**.
+- [x] **10.5 Fixed vs adaptive comparison view**.
 - [ ] **10.6 Tests** with Vitest and Testing Library.
 
 ---
