@@ -35,7 +35,7 @@ class RunQueryControllerTests extends IntegrationTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		device = TestData.device(devices);
+		device = TestData.device(devices, currentUser().id());
 		createRun(older, "2026-12-10T08:00:00Z");
 		createRun(newer, "2026-12-10T09:00:00Z");
 	}

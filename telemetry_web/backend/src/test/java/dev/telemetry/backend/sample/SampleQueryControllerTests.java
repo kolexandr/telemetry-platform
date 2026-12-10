@@ -31,7 +31,7 @@ class SampleQueryControllerTests extends IntegrationTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		TestDevice device = TestData.device(devices);
+		TestDevice device = TestData.device(devices, currentUser().id());
 		runId = UUID.randomUUID();
 		mvc.perform(post("/api/v1/ingest/runs").header(HttpHeaders.AUTHORIZATION, device.bearer())
 			.contentType(MediaType.APPLICATION_JSON)

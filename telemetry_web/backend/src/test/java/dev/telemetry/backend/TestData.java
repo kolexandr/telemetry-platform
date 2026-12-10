@@ -21,8 +21,12 @@ public final class TestData {
 	}
 
 	public static TestDevice device(DeviceRepository devices) {
+		return device(devices, null);
+	}
+
+	public static TestDevice device(DeviceRepository devices, UUID ownerId) {
 		String apiKey = ApiKeys.generate();
-		Device device = devices.save(new Device(null, "device", null, null, ApiKeys.hash(apiKey), Instant.now()));
+		Device device = devices.save(new Device(ownerId, "device", null, null, ApiKeys.hash(apiKey), Instant.now()));
 		return new TestDevice(device.getId(), apiKey);
 	}
 

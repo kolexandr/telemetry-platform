@@ -35,13 +35,13 @@ public class DeviceController {
 	}
 
 	@GetMapping
-	public PageResponse<DeviceDto> list(@RequestParam(defaultValue = "0") @Min(0) int page,
+	public PageResponse<DeviceDto> list(@AuthenticationPrincipal AccountPrincipal user, @RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "50") @Min(1) @Max(100) int size) {
-		return devices.list(page, size);
+		return devices.list(user.id(), page, size);
 	}
 
 	@GetMapping("/{deviceId}")
-	public DeviceDto get(@PathVariable UUID deviceId) {
-		return devices.get(deviceId);
+	public DeviceDto get(@AuthenticationPrincipal AccountPrincipal user, @PathVariable UUID deviceId) {
+		return devices.get(user.id(), deviceId);
 	}
 }

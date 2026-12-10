@@ -22,8 +22,8 @@ public class SampleQueryService {
 	}
 
 	@Transactional(readOnly = true)
-	public SamplePageDto page(UUID runId, Long afterSequence, Instant from, Instant to, int limit) {
-		runs.requireRun(runId);
+	public SamplePageDto page(UUID ownerId, UUID runId, Long afterSequence, Instant from, Instant to, int limit) {
+		runs.requireRun(ownerId, runId);
 		if (from != null && to != null && !from.isBefore(to)) {
 			throw new ApiValidationException("Invalid range", List.of(new FieldErrorDto("to", "must be after from")));
 		}

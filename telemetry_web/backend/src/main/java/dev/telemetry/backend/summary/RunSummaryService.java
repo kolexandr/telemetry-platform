@@ -31,8 +31,8 @@ public class RunSummaryService {
 	}
 
 	@Transactional(readOnly = true)
-	public RunSummaryDto summary(UUID runId) {
-		CollectionRun run = runs.requireRun(runId);
+	public RunSummaryDto summary(UUID ownerId, UUID runId) {
+		CollectionRun run = runs.requireRun(ownerId, runId);
 		RunDto dto = mapper.toDto(run);
 		boolean availableBasis = series.hasAvailableMemory(runId);
 		RunSummaryRepository.Totals totals = summaries.totals(runId, availableBasis);

@@ -31,31 +31,31 @@ public class RunQueryService {
 	}
 
 	@Transactional(readOnly = true)
-	public PageResponse<RunDto> listForDevice(UUID deviceId, int page, int size) {
-		requireDevice(deviceId);
+	public PageResponse<RunDto> listForDevice(UUID ownerId, UUID deviceId, int page, int size) {
+		requireDevice(ownerId, deviceId);
 		PageRequest request = PageRequest.of(page, size, Sort.by(Sort.Order.desc("startedAt"), Sort.Order.asc("id")));
 		return PageResponse.of(runs.findByDeviceId(deviceId, request), mapper::toDto);
 	}
 
 	@Transactional(readOnly = true)
-	public RunDto get(UUID runId) {
-		return mapper.toDto(requireRun(runId));
+	public RunDto get(UUID ownerId, UUID runId) {
+		return mapper.toDto(requireRun(ownerId, runId));
 	}
 
 	@Transactional(readOnly = true)
-	public LatestSampleDto latestForDevice(UUID deviceId) {
-		requireDevice(deviceId);
+	public LatestSampleDto latestForDevice(UUID ownerId, UUID deviceId) {
+		requireDevice(ownerId, deviceId);
 		SampleQueryRepository.SampleRow row = samples.findLatestForDevice(deviceId);
 		return row == null ? new LatestSampleDto(null, null) : new LatestSampleDto(row.runId(), row.sample());
 	}
 
 	@Transactional(readOnly = true)
-	public CollectionRun requireRun(UUID runId) {
-		return runs.findById(runId).orElseThrow(() -> new NotFoundException("Run not found"));
+	public CollectionRun requireRun(UUID ownerId, UUID runId) {
+		return runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(() -> new NotFoundException("Run not found"));
 	}
 
-	private void requireDevice(UUID deviceId) {
-		if (!devices.existsById(deviceId)) {
+	private void requireDevice(UUID ownerId, UUID deviceId) {
+		if (!devices.existsByIdAndOwnerId(deviceId, ownerId)) {
 			throw new NotFoundException("Device not found");
 		}
 	}

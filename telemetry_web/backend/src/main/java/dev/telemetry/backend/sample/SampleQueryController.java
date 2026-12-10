@@ -1,5 +1,7 @@
 package dev.telemetry.backend.sample;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import dev.telemetry.backend.security.AccountPrincipal;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.time.Instant;
@@ -19,9 +21,9 @@ public class SampleQueryController {
 	}
 
 	@GetMapping("/api/v1/runs/{runId}/samples")
-	public SamplePageDto samples(@PathVariable UUID runId, @RequestParam(required = false) Long afterSequence,
+	public SamplePageDto samples(@AuthenticationPrincipal AccountPrincipal user, @PathVariable UUID runId, @RequestParam(required = false) Long afterSequence,
 			@RequestParam(required = false) Instant from, @RequestParam(required = false) Instant to,
 			@RequestParam(defaultValue = "500") @Min(1) @Max(1000) int limit) {
-		return service.page(runId, afterSequence, from, to, limit);
+		return service.page(user.id(), runId, afterSequence, from, to, limit);
 	}
 }

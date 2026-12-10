@@ -32,13 +32,13 @@ public class DeviceService {
 	}
 
 	@Transactional(readOnly = true)
-	public PageResponse<DeviceDto> list(int page, int size) {
+	public PageResponse<DeviceDto> list(UUID ownerId, int page, int size) {
 		PageRequest request = PageRequest.of(page, size, Sort.by("name", "id"));
-		return PageResponse.of(devices.findAll(request), DeviceDto::from);
+		return PageResponse.of(devices.findByOwnerId(ownerId, request), DeviceDto::from);
 	}
 
 	@Transactional(readOnly = true)
-	public DeviceDto get(UUID id) {
-		return devices.findById(id).map(DeviceDto::from).orElseThrow(() -> new NotFoundException("Device not found"));
+	public DeviceDto get(UUID ownerId, UUID id) {
+		return devices.findByIdAndOwnerId(id, ownerId).map(DeviceDto::from).orElseThrow(() -> new NotFoundException("Device not found"));
 	}
 }

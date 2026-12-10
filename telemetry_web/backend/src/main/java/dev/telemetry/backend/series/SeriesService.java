@@ -31,9 +31,9 @@ public class SeriesService {
 	}
 
 	@Transactional(readOnly = true)
-	public SeriesDto series(UUID runId, String metricName, String interfaceName, String axis, String from, String to,
+	public SeriesDto series(UUID ownerId, UUID runId, String metricName, String interfaceName, String axis, String from, String to,
 			int maxPoints) {
-		runs.requireRun(runId);
+		runs.requireRun(ownerId, runId);
 		List<FieldErrorDto> errors = new ArrayList<>();
 		SeriesMetric metric = SeriesMetric.fromApiName(metricName).orElse(null);
 		if (metric == null) {

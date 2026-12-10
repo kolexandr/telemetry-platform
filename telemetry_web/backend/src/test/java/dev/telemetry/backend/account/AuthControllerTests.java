@@ -122,7 +122,7 @@ class AuthControllerTests extends IntegrationTest {
 
 	@Test
 	void firstUserClaimsDevicesWithoutOwner() throws Exception {
-		jdbc.update("delete from users");
+		jdbc.execute("truncate table users, devices cascade");
 		UUID legacy = devices.save(new Device(null, "legacy", null, null, "hash-" + UUID.randomUUID(),
 				Instant.now())).getId();
 
