@@ -92,6 +92,8 @@ describe('format', () => {
     expect(formatBytes(null)).toBe('—')
     expect(formatDuration(5001)).toBe('5.00 s')
     expect(formatDuration(20000)).toBe('20 s')
+    expect(formatDuration(900_000)).toBe('15 min')
+    expect(formatDuration(905_000)).toBe('15 min 5 s')
     expect(formatDuration(3_660_000)).toBe('1 h 1 min')
   })
 })

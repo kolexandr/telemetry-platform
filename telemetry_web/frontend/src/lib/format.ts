@@ -32,7 +32,8 @@ export function formatDuration(ms: number | null | undefined): string {
   const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
   const seconds = Math.floor(totalSeconds % 60)
-  return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min ${seconds} s`
+  if (hours > 0) return `${hours} h ${minutes} min`
+  return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`
 }
 
 export function formatTime(iso: string | null | undefined): string {

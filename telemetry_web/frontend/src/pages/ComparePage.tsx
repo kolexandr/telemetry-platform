@@ -201,5 +201,6 @@ function RunSelect({ label, value, runs, onChange }: { label: string; value: str
 
 function signed(value: number | null): string {
   if (value === null) return '—'
-  return `${value > 0 ? '+' : ''}${formatNumber(value, 1)}`
+  const rounded = Math.round(value * 10) / 10
+  return `${rounded > 0 ? '+' : ''}${formatNumber(rounded === 0 ? 0 : rounded, 1)}`
 }
