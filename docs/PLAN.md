@@ -126,7 +126,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 
 ## Phase 10: Frontend (`frontend/`)
 
-- [ ] **10.1 Scaffold** React + TS + Vite, ESLint, Router. `.env.example` has only `VITE_API_BASE_URL`.
+- [x] **10.1 Scaffold** React + TS + Vite, ESLint, Router. `.env.example` has only `VITE_API_BASE_URL`.
 - [ ] **10.2 Shared typed API client** in `src/api/`, types mirroring `docs/api.md`.
 - [ ] **10.3 Device and run pages**.
 - [ ] **10.4 Historical charts**: real time axis, gaps shown as gaps, range picker, labelled used-memory definition.
