@@ -17,6 +17,9 @@ public class Device {
 	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
 
+	@Column(name = "owner_id")
+	private UUID ownerId;
+
 	@Column(nullable = false)
 	private String name;
 
@@ -36,7 +39,9 @@ public class Device {
 	protected Device() {
 	}
 
-	public Device(String name, String hostname, String description, String apiKeyHash, Instant createdAt) {
+	public Device(UUID ownerId, String name, String hostname, String description, String apiKeyHash,
+			Instant createdAt) {
+		this.ownerId = ownerId;
 		this.name = name;
 		this.hostname = hostname;
 		this.description = description;
@@ -46,6 +51,10 @@ public class Device {
 
 	public UUID getId() {
 		return id;
+	}
+
+	public UUID getOwnerId() {
+		return ownerId;
 	}
 
 	public String getName() {

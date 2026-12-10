@@ -46,7 +46,7 @@ class SchemaConstraintsTests extends IntegrationTest {
 
 	@BeforeEach
 	void createRun() {
-		Device device = devices.save(new Device("dev", null, null, UUID.randomUUID().toString(), T0));
+		Device device = devices.save(new Device(null, "dev", null, null, UUID.randomUUID().toString(), T0));
 		runId = UUID.randomUUID();
 		runs.saveAndFlush(new CollectionRun(runId, device.getId(), "run", RunMode.fixed, null,
 				"{\"version\": 1, \"fixedIntervalMs\": 15000}", null, T0, null));

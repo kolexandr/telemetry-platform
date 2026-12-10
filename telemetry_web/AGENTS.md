@@ -98,9 +98,17 @@ Use BIGINT identity IDs for samples.
 Use TIMESTAMPTZ for wall-clock timestamps.
 Use BIGINT for byte counters, uptime, sequence numbers and elapsed time.
 
+### users
+
+- id: UUID primary key
+- email: TEXT, required, unique, stored lower-case
+- password_hash: TEXT, required (BCrypt; never store or log plain passwords)
+- created_at: TIMESTAMPTZ, required
+
 ### devices
 
 - id: UUID primary key
+- owner_id: UUID foreign key -> users, on delete cascade (null only for devices from before accounts)
 - name: TEXT, required
 - hostname: TEXT, optional
 - description: TEXT, optional

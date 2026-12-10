@@ -41,8 +41,8 @@ class DeviceAuthenticationTests extends IntegrationTest {
 		keyA = ApiKeys.generate();
 		keyB = ApiKeys.generate();
 		Instant now = Instant.parse("2026-12-10T08:00:00Z");
-		Device a = devices.save(new Device("a", null, null, ApiKeys.hash(keyA), now));
-		devices.save(new Device("b", null, null, ApiKeys.hash(keyB), now));
+		Device a = devices.save(new Device(null, "a", null, null, ApiKeys.hash(keyA), now));
+		devices.save(new Device(null, "b", null, null, ApiKeys.hash(keyB), now));
 		runOfA = UUID.randomUUID();
 		runs.save(new CollectionRun(runOfA, a.getId(), "run", RunMode.fixed, null, "{\"version\":1}", null, now, null));
 	}

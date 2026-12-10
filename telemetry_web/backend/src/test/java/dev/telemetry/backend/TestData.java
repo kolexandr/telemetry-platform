@@ -22,7 +22,7 @@ public final class TestData {
 
 	public static TestDevice device(DeviceRepository devices) {
 		String apiKey = ApiKeys.generate();
-		Device device = devices.save(new Device("device", null, null, ApiKeys.hash(apiKey), Instant.now()));
+		Device device = devices.save(new Device(null, "device", null, null, ApiKeys.hash(apiKey), Instant.now()));
 		return new TestDevice(device.getId(), apiKey);
 	}
 

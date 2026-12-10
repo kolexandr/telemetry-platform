@@ -26,7 +26,7 @@ public class DeviceService {
 	@Transactional
 	public CreateDeviceResponse register(CreateDeviceRequest request) {
 		String apiKey = ApiKeys.generate();
-		Device device = devices.save(new Device(request.name().strip(), request.hostname(), request.description(),
+		Device device = devices.save(new Device(null, request.name().strip(), request.hostname(), request.description(),
 				ApiKeys.hash(apiKey), Instant.now(clock)));
 		return new CreateDeviceResponse(DeviceDto.from(device), apiKey);
 	}
