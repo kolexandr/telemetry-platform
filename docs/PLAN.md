@@ -71,7 +71,7 @@ before the backend, frontend and simulator are built against them.
 Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, indexes).
 
 - [x] **4.1 `V1__create_devices.sql`**: `devices` (UUID id, `api_key_hash`, `last_received_at`, …).
-- [ ] **4.2 `V2__create_collection_runs.sql`**: `collection_runs` with `mode` check, `config JSONB`, `ended_at >= started_at` check, index `(device_id, started_at)`.
+- [x] **4.2 `V2__create_collection_runs.sql`**: `collection_runs` with `mode` check, `config JSONB`, `ended_at >= started_at` check, index `(device_id, started_at)`.
 - [ ] **4.3 `V3__create_samples.sql`**: `samples` (BIGINT identity id, `UNIQUE(run_id, sequence_number)`, all value checks) and `sample_interfaces` (PK `(sample_id, interface_name)`); indexes `(run_id, measured_at)`, `(run_id, elapsed_ms)`.
   - Done when: `./mvnw verify` applies all migrations on PostgreSQL.
 
