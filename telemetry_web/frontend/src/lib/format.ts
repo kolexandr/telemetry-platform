@@ -25,7 +25,10 @@ export function formatDuration(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return '—'
   if (ms < 1000) return `${Math.round(ms)} ms`
   const totalSeconds = ms / 1000
-  if (totalSeconds < 60) return `${totalSeconds.toFixed(totalSeconds < 10 ? 2 : 1)} s`
+  if (totalSeconds < 60) {
+    if (Number.isInteger(totalSeconds)) return `${totalSeconds} s`
+    return `${totalSeconds.toFixed(totalSeconds < 10 ? 2 : 1)} s`
+  }
   const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
   const seconds = Math.floor(totalSeconds % 60)
