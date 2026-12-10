@@ -10,6 +10,8 @@ in [metrics.md](metrics.md).
 - JSON fields are camelCase; database columns are snake_case.
 - Timestamps: ISO 8601 with an explicit offset, always UTC on output
   (`2026-12-10T08:15:30.250Z`). Inputs with another offset are converted to UTC.
+  Timestamps are stored with microsecond precision; finer digits are truncated
+  on input (retries compare the truncated value).
 - Units: bytes, milliseconds, percent (0–100). Field names carry the unit
   (`…Bytes`, `…Ms`, `…Pct`, `uptimeSeconds`).
 - Missing measurements are `null` and are never replaced by 0. Optional
@@ -75,9 +77,10 @@ Validation:
 
 - `version` must be `1`.
 - `mode = fixed` requires `fixedIntervalMs > 0` and `adaptive = null`.
-- `mode = adaptive` requires `adaptive` with `intervalsMs` non-empty, all
-  values > 0 in descending order, and `initialIntervalMs` one of
-  `intervalsMs`.
+- `mode = adaptive` requires `fixedIntervalMs = null` and `adaptive` with
+  `intervalsMs` non-empty, all values > 0 in strictly descending order, and
+  `initialIntervalMs` one of `intervalsMs`. Thresholds, when present, are
+  > 0 and ≤ 100.
 - `uploadIntervalMs > 0`, and `1 ≤ maxBatchSamples ≤ 500`.
 
 ### Device

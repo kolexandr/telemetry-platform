@@ -97,7 +97,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 
 ## Phase 7: Ingestion API
 
-- [ ] **7.1 Runs**: `POST /api/v1/ingest/runs`, `POST /api/v1/ingest/runs/{runId}/finish`; config and mode immutable; documented retry behaviour.
+- [x] **7.1 Runs**: `POST /api/v1/ingest/runs`, `POST /api/v1/ingest/runs/{runId}/finish`; config and mode immutable; documented retry behaviour.
 - [ ] **7.2 Sample batches**: `POST /api/v1/ingest/runs/{runId}/samples`
   - ≤ 500 samples, request-body size limit, validate the whole batch first, one transaction.
   - `INSERT … ON CONFLICT (run_id, sequence_number) DO NOTHING` (safe under concurrency, never overwrites); return inserted and duplicate counts; update `devices.last_received_at`.
