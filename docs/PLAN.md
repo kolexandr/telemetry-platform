@@ -58,11 +58,11 @@ before the backend, frontend and simulator are built against them.
   - `application.yml`: datasource from env vars, `ddl-auto=validate`, `open-in-view=false`, JDBC time zone UTC.
   - Done when: `./mvnw -q compile` succeeds.
 
-- [ ] **3.2 Testcontainers test base**
+- [x] **3.2 Testcontainers test base**
   - PostgreSQL Testcontainer via `@ServiceConnection`; no H2. One context-loads test.
   - Done when: `./mvnw verify` passes.
 
-- [ ] **3.3 Record commands in AGENTS.md "Verification"**
+- [x] **3.3 Record commands in AGENTS.md "Verification"**
 
 ---
 

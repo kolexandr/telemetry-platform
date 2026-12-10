@@ -51,7 +51,21 @@ assuming a component has been implemented.
 - Run relevant tests and builds after changes.
 - Update migrations, API documentation and clients together when needed.
 - Report checks that could not run.
-- Add exact build/test commands here once scaffolding exists.
+
+### Backend (run from `telemetry_web/backend/`)
+
+- Compile: `./mvnw -q compile`
+- Full check (tests on a PostgreSQL Testcontainer, `postgres:16-alpine`): `./mvnw verify`
+- One test class: `./mvnw test -Dtest=BackendApplicationTests`
+- Tests need Docker usable without `sudo` (user in the `docker` group, after a fresh login). Never run `./mvnw` with `sudo`.
+
+### Local run (run from `telemetry_web/`)
+
+- Database: `docker compose up -d --wait`; stop with `docker compose stop`.
+- Backend: `set -a; . ./.env; set +a; (cd backend && ./mvnw spring-boot:run)`
+- Health check: `curl localhost:8080/actuator/health` returns `{"status":"UP",...}`.
+- `.env` (template `.env.example`): `LOCAL_DB_*` is read by both docker compose and the backend; `SUPABASE_DB_*` is for the hosted database (step 11.1). Tests need neither. Spring does not read `.env` by itself.
+- If port 5432 is taken (e.g. a host PostgreSQL service), set `LOCAL_DB_PORT` to a free port, e.g. 5433.
 
 ## Initial database model
 
