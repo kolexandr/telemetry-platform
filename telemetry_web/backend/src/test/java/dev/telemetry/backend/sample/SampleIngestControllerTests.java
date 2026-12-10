@@ -18,7 +18,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,7 +55,7 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	@Test
 	void storesBatchWithInterfacesAndUpdatesDevice() throws Exception {
-		upload(device, batch(0, 1, 2)).andExpect(status().isOk())
+		upload(device, TestData.batch(0, 1, 2)).andExpect(status().isOk())
 			.andExpect(jsonPath("$.inserted").value(3))
 			.andExpect(jsonPath("$.duplicates").value(0))
 			.andExpect(jsonPath("$.receivedAt").isNotEmpty());
@@ -71,12 +70,12 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	@Test
 	void retriedBatchReportsDuplicatesAndNeverOverwrites() throws Exception {
-		upload(device, batch(0, 1)).andExpect(jsonPath("$.inserted").value(2));
-		upload(device, batch(0, 1).replace("\"cpuUsagePct\":12.5", "\"cpuUsagePct\":99.0"))
+		upload(device, TestData.batch(0, 1)).andExpect(jsonPath("$.inserted").value(2));
+		upload(device, TestData.batch(0, 1).replace("\"cpuUsagePct\":12.5", "\"cpuUsagePct\":99.0"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.inserted").value(0))
 			.andExpect(jsonPath("$.duplicates").value(2));
-		upload(device, batch(1, 2)).andExpect(jsonPath("$.inserted").value(1)).andExpect(jsonPath("$.duplicates").value(1));
+		upload(device, TestData.batch(1, 2)).andExpect(jsonPath("$.inserted").value(1)).andExpect(jsonPath("$.duplicates").value(1));
 
 		assertThat(jdbc.queryForList("select cpu_usage_pct from samples where run_id = ?", Double.class, runId))
 			.containsOnly(12.5);
@@ -87,7 +86,7 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	@Test
 	void concurrentDuplicateSubmissionsInsertOnce() throws Exception {
-		String body = batch(LongStream.range(0, 50).toArray());
+		String body = TestData.batch(LongStream.range(0, 50).toArray());
 		int threads = 8;
 		ExecutorService pool = Executors.newFixedThreadPool(threads);
 		CountDownLatch start = new CountDownLatch(1);
@@ -118,8 +117,8 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	@Test
 	void acceptsOutOfOrderUploads() throws Exception {
-		upload(device, batch(3, 4)).andExpect(jsonPath("$.inserted").value(2));
-		upload(device, batch(0, 1, 2)).andExpect(jsonPath("$.inserted").value(3));
+		upload(device, TestData.batch(3, 4)).andExpect(jsonPath("$.inserted").value(2));
+		upload(device, TestData.batch(0, 1, 2)).andExpect(jsonPath("$.inserted").value(3));
 		assertThat(jdbc.queryForList("select sequence_number from samples where run_id = ? order by sequence_number",
 				Long.class, runId)).containsExactly(0L, 1L, 2L, 3L, 4L);
 	}
@@ -138,7 +137,7 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	@Test
 	void invalidBatchIsRejectedWholeWithEveryError() throws Exception {
-		String bad = batch(0, 1, 1).replaceFirst("\"cpuUsagePct\":12.5", "\"cpuUsagePct\":101")
+		String bad = TestData.batch(0, 1, 1).replaceFirst("\"cpuUsagePct\":12.5", "\"cpuUsagePct\":101")
 			.replaceFirst("\"memoryFreeBytes\":500", "\"memoryFreeBytes\":5000");
 		upload(device, bad).andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[?(@.field == 'samples[0].cpuUsagePct')]").exists())
@@ -149,14 +148,14 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	@Test
 	void intervalMayBeNullOnlyForFirstSample() throws Exception {
-		upload(device, batch(5).replace("\"intervalMs\":15000", "\"intervalMs\":null"))
+		upload(device, TestData.batch(5).replace("\"intervalMs\":15000", "\"intervalMs\":null"))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[0].field").value("samples[0].intervalMs"));
 	}
 
 	@Test
 	void rejectsOversizeBatchAndBody() throws Exception {
-		upload(device, batch(LongStream.range(0, 501).toArray())).andExpect(status().isBadRequest())
+		upload(device, TestData.batch(LongStream.range(0, 501).toArray())).andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[0].field").value("samples"));
 		upload(device, "{\"samples\":[]}").andExpect(status().isBadRequest());
 
@@ -168,9 +167,9 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	@Test
 	void otherDeviceCannotWriteOrSeeRun() throws Exception {
-		upload(TestData.device(devices), batch(0)).andExpect(status().isNotFound());
+		upload(TestData.device(devices), TestData.batch(0)).andExpect(status().isNotFound());
 		mvc.perform(post("/api/v1/ingest/runs/" + runId + "/samples").contentType(MediaType.APPLICATION_JSON)
-			.content(batch(0))).andExpect(status().isUnauthorized());
+			.content(TestData.batch(0))).andExpect(status().isUnauthorized());
 		assertThat(count("samples")).isZero();
 	}
 
@@ -183,19 +182,5 @@ class SampleIngestControllerTests extends IntegrationTest {
 
 	private long count(String table) {
 		return jdbc.queryForObject("select count(*) from " + table + " where run_id = ?", Long.class, runId);
-	}
-
-	static String batch(long... sequenceNumbers) {
-		return LongStream.of(sequenceNumbers).mapToObj(SampleIngestControllerTests::sample)
-			.collect(Collectors.joining(",", "{\"samples\":[", "]}"));
-	}
-
-	static String sample(long seq) {
-		return """
-				{"sequenceNumber":%d,"measuredAt":"2026-12-10T08:%02d:%02d.120Z","elapsedMs":%d,"intervalMs":15000,
-				 "cpuUsagePct":12.5,"memoryTotalBytes":1000,"memoryFreeBytes":500,"memoryAvailableBytes":700,
-				 "uptimeSeconds":100,"interfaces":[{"name":"eth0","rxBytes":%d,"txBytes":10},
-				 {"name":"wlan0","rxBytes":5,"txBytes":5}]}"""
-			.formatted(seq, (seq * 15) / 60 % 60, (seq * 15) % 60, seq * 15000, 1000 + seq * 100);
 	}
 }

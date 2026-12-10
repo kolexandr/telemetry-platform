@@ -108,7 +108,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 
 ## Phase 8: Query API
 
-- [ ] **8.1** `GET /api/v1/devices/{deviceId}/runs`, `GET /api/v1/runs/{runId}`, `GET /api/v1/devices/{deviceId}/latest`.
+- [x] **8.1** `GET /api/v1/devices/{deviceId}/runs`, `GET /api/v1/runs/{runId}`, `GET /api/v1/devices/{deviceId}/latest`.
 - [ ] **8.2** `GET /api/v1/runs/{runId}/samples`: paginated (keyset on `sequence_number` or `measured_at`), deterministic order, bounded page size.
 - [ ] **8.3** `GET /api/v1/runs/{runId}/series`: ≤ 2,000 points, time-bucketed aggregation in SQL, network rates per AGENTS.md rules, gaps as null.
 - [ ] **8.4** `GET /api/v1/runs/{runId}/summary`: sample count, interval stats, time-weighted CPU/memory averages, bytes. Comparison of a fixed and an adaptive run is built from two summaries (+ series) in the frontend or a later endpoint.

@@ -5,6 +5,8 @@ import dev.telemetry.backend.device.DeviceRepository;
 import dev.telemetry.backend.security.ApiKeys;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 
 public final class TestData {
 
@@ -39,5 +41,19 @@ public final class TestData {
 				  "adaptive":{"intervalsMs":[20000,10000,5000],"initialIntervalMs":20000,
 				   "cpuRiseThresholdPct":20.0,"memoryRiseThresholdPct":20.0}}}
 				""".formatted(id, startedAt);
+	}
+
+	public static String batch(long... sequenceNumbers) {
+		return LongStream.of(sequenceNumbers).mapToObj(TestData::sample)
+			.collect(Collectors.joining(",", "{\"samples\":[", "]}"));
+	}
+
+	public static String sample(long seq) {
+		return """
+				{"sequenceNumber":%d,"measuredAt":"2026-12-10T08:%02d:%02d.120Z","elapsedMs":%d,"intervalMs":15000,
+				 "cpuUsagePct":12.5,"memoryTotalBytes":1000,"memoryFreeBytes":500,"memoryAvailableBytes":700,
+				 "uptimeSeconds":100,"interfaces":[{"name":"eth0","rxBytes":%d,"txBytes":10},
+				 {"name":"wlan0","rxBytes":5,"txBytes":5}]}"""
+			.formatted(seq, (seq * 15) / 60 % 60, (seq * 15) % 60, seq * 15000, 1000 + seq * 100);
 	}
 }
