@@ -1,0 +1,36 @@
+# Telemetry agent configuration. Lines are "key = value"; "#" starts a comment line.
+# Keep this file readable by root only (chmod 600): it contains the device API key.
+
+# Backend base URL and the device API key shown once when the device was registered on the dashboard.
+server_url = http://localhost:8080
+api_key = tlm_replace_me
+
+# fixed or adaptive. Changing the mode or any interval starts a new run after a restart.
+mode = fixed
+
+# Fixed mode: seconds between samples.
+fixed_interval = 15
+
+# Adaptive mode: intervals in seconds, slowest first. A rise of at least the threshold
+# (percentage points since the previous sample) in CPU or used memory moves one step faster;
+# any other sample moves one step slower.
+adaptive_intervals = 20, 10, 5
+cpu_rise_threshold = 20
+memory_rise_threshold = 20
+
+# Seconds between uploads, samples per request (at most 500) and samples kept while the server is unreachable.
+upload_interval = 60
+max_batch_samples = 500
+max_buffered_samples = 5000
+request_timeout = 10
+
+# Optional run description shown on the dashboard. Default name: "<mode> on <hostname>".
+# run_name = lab pi, adaptive
+# scenario = idle-stress-idle
+# notes =
+
+# Interfaces to report, comma-separated. Default: every interface except loopback.
+# interfaces = eth0, wlan0
+
+# error, warning, info or debug
+log_level = info

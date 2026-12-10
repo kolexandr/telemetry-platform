@@ -1,9 +1,9 @@
-#ifndef CPU_INFO_H
-#define CPU_INFO_H
+#ifndef CPU_USAGE_H
+#define CPU_USAGE_H
 
 #include <stdint.h>
 
-struct cpu_time{
+struct cpu_time {
     uint64_t user;
     uint64_t nice;
     uint64_t system;
@@ -14,12 +14,8 @@ struct cpu_time{
     uint64_t steal;
 };
 
-struct cpu_usage{
-    double cpu_percentage;
-};
+int cpu_read_times(struct cpu_time *times);
 
-void print_cpu_info(struct cpu_usage *cpu_usage);
-
-int get_cpu_info(struct cpu_usage *cpu_usage);
+int cpu_usage_between(const struct cpu_time *previous, const struct cpu_time *current, double *percentage);
 
 #endif

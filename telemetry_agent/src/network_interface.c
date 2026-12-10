@@ -1,147 +1,73 @@
-#include <sys/types.h>
-#include <ifaddrs.h>
-#include <stdio.h> 
+#include <dirent.h>
+#include <errno.h>
+#include <stdio.h>
 #include <stdlib.h>
-#include <net/if.h>
-#include <arpa/inet.h>
-#include <inttypes.h>
+#include <string.h>
+
 #include "network_interface.h"
 
-static int get_network_counter(const char *interface, const char *counter, uint64_t *value){
-    char path[256];
+#define SYS_CLASS_NET "/sys/class/net"
 
-    snprintf(path, sizeof(path), "/sys/class/net/%s/statistics/%s", interface, counter);
-    
+static int read_number(const char *interface, const char *file_name, int base, unsigned long long *value){
+    char path[256];
+    char text[32];
+    snprintf(path, sizeof(path), SYS_CLASS_NET "/%s/%s", interface, file_name);
     FILE *file = fopen(path, "r");
     if (file == NULL){
-        fprintf(stderr, "Error: failed to open the file");
         return -1;
     }
-
-    unsigned long long result;
-
-    if(fscanf(file, "%llu", &result) != 1){
-        fclose(file);
-        return -1;
-    }
-
-    *value = (uint64_t) result; 
+    int ok = fgets(text, sizeof(text), file) != NULL;
     fclose(file);
+    if (!ok){
+        return -1;
+    }
+    char *end;
+    errno = 0;
+    *value = strtoull(text, &end, base);
+    return errno == 0 && end != text ? 0 : -1;
+}
 
+static int wanted(const struct agent_config *config, const char *name){
+    if (config->interface_count == 0){
+        unsigned long long flags;
+        return read_number(name, "flags", 16, &flags) == 0 && !(flags & IFF_LOOPBACK);
+    }
+    for (size_t i = 0; i < config->interface_count; i++){
+        if (strcmp(config->interfaces[i], name) == 0){
+            return 1;
+        }
+    }
     return 0;
 }
 
-void print_interfaces(struct network_interface *interface){
-    if (interface == NULL){
-        return;
-    }
-
-    while(interface != NULL){
-        printf("Interface name: %s\n", interface->name);
-        printf("Ip address: %s\n", interface->ip);
-        printf("Net mask: %s\n\n", interface->netmask);
-        printf("Received bytes: %" PRIu64 "\n", interface->received_data_amount);
-        printf("Transmitted bytes: %" PRIu64 "\n\n", interface->transmitted_data_amount);
-        interface = interface->next;
-    }
+static int by_name(const void *a, const void *b){
+    return strcmp(((const struct interface_counters *)a)->name, ((const struct interface_counters *)b)->name);
 }
 
-int get_network_interfaces(struct network_interface **n_interface){
-    if (n_interface == NULL){
+int network_read(const struct agent_config *config, struct interface_counters *interfaces, size_t max,
+                 size_t *count){
+    *count = 0;
+    DIR *directory = opendir(SYS_CLASS_NET);
+    if (directory == NULL){
         return -1;
     }
-    struct ifaddrs *network_interfaces = NULL;
-    if (getifaddrs(&network_interfaces) == -1){
-        perror("Ifaddrs error ");
-        return -1;
+    struct dirent *entry;
+    while ((entry = readdir(directory)) != NULL && *count < max){
+        const char *name = entry->d_name;
+        if (name[0] == '.' || strlen(name) >= IFNAMSIZ || !wanted(config, name)){
+            continue;
+        }
+        unsigned long long rx, tx;
+        if (read_number(name, "statistics/rx_bytes", 10, &rx) != 0 ||
+            read_number(name, "statistics/tx_bytes", 10, &tx) != 0){
+            continue;
+        }
+        struct interface_counters *item = &interfaces[(*count)++];
+        snprintf(item->name, sizeof(item->name), "%s", name);
+        item->rx_bytes = rx;
+        item->tx_bytes = tx;
     }
-    // free_network_interface(*n_interface);
-    
-
-    *n_interface = NULL;
-    struct network_interface *tail_interface = NULL;
-
-    for (struct ifaddrs *next_addr = network_interfaces; next_addr != NULL; next_addr = next_addr->ifa_next){
-        if (next_addr->ifa_addr == NULL || next_addr->ifa_netmask == NULL){
-            continue;
-        }
-
-        if (next_addr->ifa_flags & IFF_LOOPBACK){
-            continue;
-        }
-
-        int family = next_addr->ifa_addr->sa_family;
-        if (family != AF_INET && family != AF_INET6){
-            continue;
-        }
-
-        const void *ip = NULL;
-        const void *mask = NULL;
-
-        if (family == AF_INET){
-            struct sockaddr_in *ipv4 = (struct sockaddr_in *)next_addr->ifa_addr;
-            struct sockaddr_in *netmaskv4 = (struct sockaddr_in *)next_addr->ifa_netmask;
-            ip = &ipv4->sin_addr;
-            mask = &netmaskv4->sin_addr;
-        } else if (family == AF_INET6){
-            struct sockaddr_in6 *ipv6 = (struct sockaddr_in6 *)next_addr->ifa_addr;
-            struct sockaddr_in6 *netmaskv6 = (struct sockaddr_in6 *)next_addr->ifa_netmask;
-            
-            ip = &ipv6->sin6_addr;
-            mask = &netmaskv6->sin6_addr;
-        }
-
-        struct network_interface *new_interface = calloc(1, sizeof(struct network_interface));
-
-        if (new_interface == NULL){
-            fprintf(stderr, "Error: failed to allocate heap memory\n");
-            goto error;
-        }
-
-        if ((inet_ntop(family, ip, new_interface->ip, sizeof(new_interface->ip))) == NULL || (inet_ntop(family, mask, new_interface->netmask, sizeof(new_interface->netmask))) == NULL){
-            perror("Inet_top error ");
-            goto error;
-        }
-
-
-        snprintf(new_interface->name, sizeof(new_interface->name), "%s", next_addr->ifa_name);
-
-        if ((get_network_counter(next_addr->ifa_name, "rx_bytes", &new_interface->received_data_amount)) != 0 || (get_network_counter(next_addr->ifa_name, "tx_bytes", &new_interface->transmitted_data_amount)) != 0){
-            fprintf(stderr, "Error: failed to read network counter\n");  
-            goto error;
-        }
-
-
-        if (*n_interface == NULL){
-            *n_interface = new_interface;
-        } else {
-            tail_interface->next = new_interface;
-        }
-
-        tail_interface = new_interface;
-    }
-
-    freeifaddrs(network_interfaces);
+    closedir(directory);
+    qsort(interfaces, *count, sizeof(*interfaces), by_name);
     return 0;
-
-error:
-    freeifaddrs(network_interfaces);
-    free_network_interface(*n_interface);
-    *n_interface = NULL;
-    return -1;
-    
-}
-
-void free_network_interface(struct network_interface *n_interface){
-    if (n_interface == NULL){
-        return;
-    }
-    
-    struct network_interface *temp;
-    while(n_interface != NULL){
-        temp = n_interface->next;
-        free(n_interface);
-        n_interface = temp;
-    }
-    n_interface = NULL;
 }

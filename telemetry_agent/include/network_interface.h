@@ -1,24 +1,21 @@
 #ifndef NETWORK_INTERFACE_H
 #define NETWORK_INTERFACE_H
 
-#include <ifaddrs.h>
-#include <stdint.h>
-#include <netinet/in.h>
 #include <net/if.h>
+#include <stddef.h>
+#include <stdint.h>
 
-struct network_interface{
+#include "config.h"
+
+#define MAX_SAMPLE_INTERFACES 64
+
+struct interface_counters {
     char name[IFNAMSIZ];
-    char ip[INET6_ADDRSTRLEN];
-    char netmask[INET6_ADDRSTRLEN];
-    uint64_t received_data_amount;
-    uint64_t transmitted_data_amount;
-    struct network_interface *next;
+    uint64_t rx_bytes;
+    uint64_t tx_bytes;
 };
 
-void print_interfaces(struct network_interface *interface);
-
-int get_network_interfaces(struct network_interface **n_interface);
-
-void free_network_interface(struct network_interface *n_interface);
+int network_read(const struct agent_config *config, struct interface_counters *interfaces, size_t max,
+                 size_t *count);
 
 #endif

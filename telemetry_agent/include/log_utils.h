@@ -1,20 +1,18 @@
 #ifndef LOG_UTILS_H
 #define LOG_UTILS_H
 
-void configure_log();
+void log_open(void);
 
-void log_error(char *msg);
+void log_set_level(int level);
 
-void log_info(char *msg);
+void log_close(void);
 
-void log_debug(char *msg);
+void log_error(const char *format, ...) __attribute__((format(printf, 1, 2)));
 
-void log_trace(char *msg);
+void log_warn(const char *format, ...) __attribute__((format(printf, 1, 2)));
 
-void log_warn(char *msg);
+void log_info(const char *format, ...) __attribute__((format(printf, 1, 2)));
 
-void log_critical(char *msg);
-
-void close_log();
+void log_debug(const char *format, ...) __attribute__((format(printf, 1, 2)));
 
 #endif
