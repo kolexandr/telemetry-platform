@@ -112,7 +112,7 @@ Follow the "Initial database model" in AGENTS.md exactly (names, types, checks, 
 - [x] **8.2** `GET /api/v1/runs/{runId}/samples`: paginated (keyset on `sequence_number` or `measured_at`), deterministic order, bounded page size.
 - [x] **8.3** `GET /api/v1/runs/{runId}/series`: ≤ 2,000 points, time-bucketed aggregation in SQL, network rates per AGENTS.md rules, gaps as null.
 - [x] **8.4** `GET /api/v1/runs/{runId}/summary`: sample count, interval stats, time-weighted CPU/memory averages, bytes. Comparison of a fixed and an adaptive run is built from two summaries (+ series) in the frontend or a later endpoint.
-- [ ] **8.5** CORS for the frontend origin (env var, documented in `.env.example`).
+- [x] **8.5** CORS for the frontend origin (env var, documented in `.env.example`).
 
 ---
 

@@ -33,3 +33,5 @@ telemetry:
   operator:
     username: ${OPERATOR_USERNAME:operator}
     password: ${OPERATOR_PASSWORD:}
+  cors:
+    allowed-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
