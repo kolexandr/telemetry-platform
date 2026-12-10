@@ -1,6 +1,8 @@
 spring:
   application:
     name: telemetry-backend
+  config:
+    import: optional:file:../.env[.properties]
   datasource:
     url: jdbc:postgresql://localhost:${LOCAL_DB_PORT:5432}/${LOCAL_DB_NAME:telemetry}
     username: ${LOCAL_DB_USERNAME:telemetry}

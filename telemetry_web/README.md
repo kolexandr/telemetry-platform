@@ -37,9 +37,9 @@ Requires Docker, Java 21, Node 22 and Python 3.10+.
 cd telemetry_web
 cp .env.example .env                 # then set passwords; LOCAL_DB_PORT if 5432 is taken
 docker compose up -d --wait          # PostgreSQL
-set -a; . ./.env; set +a
-(cd backend && ./mvnw spring-boot:run) &
+(cd backend && ./mvnw spring-boot:run) &   # reads telemetry_web/.env itself
 
+set -a; . ./.env; set +a             # the simulator reads exported variables
 cd simulator
 python3 -m telemetry_sim register lab-sim        # prints TELEMETRY_API_KEY
 export TELEMETRY_API_KEY=tlm_...

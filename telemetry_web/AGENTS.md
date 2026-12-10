@@ -77,10 +77,10 @@ assuming a component has been implemented.
 ### Local run (run from `telemetry_web/`)
 
 - Database: `docker compose up -d --wait`; stop with `docker compose stop`.
-- Backend: `set -a; . ./.env; set +a; (cd backend && ./mvnw spring-boot:run)`
+- Backend: `cd backend && ./mvnw spring-boot:run` (reads `../.env` itself via `spring.config.import`; exported variables take precedence)
 - Health check: `curl localhost:8080/actuator/health` returns `{"status":"UP",...}`.
 - API docs: `http://localhost:8080/swagger-ui` (contract: `docs/api.md`).
-- `.env` (template `.env.example`): `LOCAL_DB_*` is read by both docker compose and the backend; `SUPABASE_DB_*` by the `prod` profile; `OPERATOR_*` is the dashboard login; `FRONTEND_ORIGINS` the CORS allow-list; `TELEMETRY_*` the simulator. Tests need none of them. Spring does not read `.env` by itself.
+- `.env` (template `.env.example`): `LOCAL_DB_*` is read by both docker compose and the backend; `SUPABASE_DB_*` by the `prod` profile; `OPERATOR_*` is the dashboard login; `FRONTEND_ORIGINS` the CORS allow-list; `TELEMETRY_*` the simulator. Tests need none of them. The simulator reads only exported variables: `set -a; . ./.env; set +a` first.
 - If port 5432 is taken (e.g. a host PostgreSQL service), set `LOCAL_DB_PORT` to a free port, e.g. 5433.
 
 ### Hosted run and images
