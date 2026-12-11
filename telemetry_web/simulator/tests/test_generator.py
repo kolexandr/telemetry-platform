@@ -63,7 +63,9 @@ class SamplerTest(unittest.TestCase):
         self.assertEqual(next_adaptive_interval(20_000, (10.0, 10.0), (30.0, 10.0)), 10_000)
         self.assertEqual(next_adaptive_interval(10_000, (10.0, 10.0), (10.0, 30.0)), 5_000)
         self.assertEqual(next_adaptive_interval(5_000, (10.0, 10.0), (50.0, 10.0)), 5_000)
-        self.assertEqual(next_adaptive_interval(5_000, (50.0, 10.0), (50.0, 10.0)), 10_000)
+        self.assertEqual(next_adaptive_interval(5_000, (50.0, 10.0), (50.0, 10.0)), 5_000)
+        self.assertEqual(next_adaptive_interval(5_000, (40.0, 10.0), (40.0, 10.0)), 10_000)
+        self.assertEqual(next_adaptive_interval(5_000, (None, 10.0), (None, 10.0)), 10_000)
         self.assertEqual(next_adaptive_interval(20_000, (50.0, 10.0), (10.0, 10.0)), 20_000)
         self.assertEqual(next_adaptive_interval(20_000, (None, 10.0), (90.0, 10.0)), 20_000)
 

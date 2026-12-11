@@ -80,8 +80,8 @@ static void test_adaptive(void){
     struct adaptive_state state = {0};
     struct sample samples[] = {sample_with(5, 900), sample_with(30, 900), sample_with(55, 900),
                                sample_with(80, 900), sample_with(80, 900), sample_with(80, 500),
-                               sample_with(10, 500)};
-    unsigned int expected[] = {20000, 10000, 5000, 5000, 10000, 5000, 10000};
+                               sample_with(10, 500), sample_with(10, 500)};
+    unsigned int expected[] = {20000, 10000, 5000, 5000, 5000, 5000, 10000, 20000};
     for (size_t i = 0; i < sizeof(samples) / sizeof(samples[0]); i++){
         adaptive_update(&config, &state, &samples[i]);
         CHECK(adaptive_interval_ms(&config, &state) == expected[i]);

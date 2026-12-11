@@ -1,5 +1,7 @@
 #include "adaptive.h"
 
+#define CPU_BUSY_PCT 50.0
+
 unsigned int adaptive_interval_ms(const struct agent_config *config, const struct adaptive_state *state){
     if (config->mode == MODE_FIXED){
         return config->fixed_interval_ms;
@@ -17,7 +19,7 @@ void adaptive_update(const struct agent_config *config, struct adaptive_state *s
             if (state->index + 1 < config->adaptive_interval_count){
                 state->index++;
             }
-        } else if (state->index > 0){
+        } else if (state->index > 0 && !(sample->has_cpu && sample->cpu_usage_pct >= CPU_BUSY_PCT)){
             state->index--;
         }
     }

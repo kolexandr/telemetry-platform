@@ -30,8 +30,9 @@ uploads what is left and calls `/runs/{id}/finish`.
 
 **Adaptive mode** starts at the slowest of `adaptive_intervals`. A rise of at
 least the threshold since the previous sample in CPU usage or used memory
-(`total − available`) moves one step faster; any other sample moves one step
-slower.
+(`total − available`) moves one step faster. Without a rise it keeps the
+current interval while CPU usage is at least 50 %, and moves one step slower
+otherwise, so it samples fast for as long as the system stays busy.
 
 ## Build and install
 

@@ -19,9 +19,10 @@ python3 -m unittest discover -s tests               # tests
 - Fixed mode samples every 15 s. Adaptive mode follows the agent's rule
   (`telemetry_agent/src/adaptive.c`): a rise of at least 20 percentage points in
   CPU or used memory (`total - available`, or `total - free` when available
-  memory is not reported) since the previous sample shortens the
-  interval one step (20 → 10 → 5 s); anything else lengthens it one step.
-  Reaching 5 s therefore needs two consecutive rises, which the
+  memory is not reported) since the previous sample shortens the interval one
+  step (20 → 10 → 5 s); without a rise it stays put while CPU is at least
+  50 % and lengthens one step otherwise. Reaching 5 s needs two consecutive
+  rises, which the
   `idle-stress-idle` scenario produces with an 80-point ramp over 32 s.
 - `--time-scale 60` plays one simulated minute per real second; the default
   `0` does not wait. The run start is backdated so that no sample is measured

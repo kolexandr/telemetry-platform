@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 FIXED_INTERVAL_MS = 15_000
 ADAPTIVE_INTERVALS_MS = (20_000, 10_000, 5_000)
 RISE_THRESHOLD_PCT = 20.0
+CPU_BUSY_PCT = 50.0
 
 
 def run_config(mode, upload_interval_ms, max_batch_samples):
@@ -25,7 +26,7 @@ def run_config(mode, upload_interval_ms, max_batch_samples):
 
 
 def next_adaptive_interval(interval_ms, previous, current):
-    """Mirrors telemetry_agent/src/main.c: a rise of 20 pp speeds up one step, anything else slows down one step."""
+    """Mirrors telemetry_agent/src/adaptive.c: a 20 pp rise speeds up one step, busy CPU holds, otherwise slow down."""
     steps = ADAPTIVE_INTERVALS_MS
     index = steps.index(interval_ms)
     if previous is None:
@@ -34,7 +35,11 @@ def next_adaptive_interval(interval_ms, previous, current):
         now is not None and before is not None and now - before >= RISE_THRESHOLD_PCT
         for before, now in zip(previous, current)
     )
-    return steps[min(index + 1, len(steps) - 1)] if rose else steps[max(index - 1, 0)]
+    if rose:
+        return steps[min(index + 1, len(steps) - 1)]
+    if current[0] is not None and current[0] >= CPU_BUSY_PCT:
+        return interval_ms
+    return steps[max(index - 1, 0)]
 
 
 def used_memory_pct(reading):

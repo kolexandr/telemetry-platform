@@ -13,7 +13,7 @@ fixed_interval = 15
 
 # Adaptive mode: intervals in seconds, slowest first. A rise of at least the threshold
 # (percentage points since the previous sample) in CPU or used memory moves one step faster;
-# any other sample moves one step slower.
+# it stays at that speed while CPU usage is at least 50%, and moves one step slower otherwise.
 adaptive_intervals = 20, 10, 5
 cpu_rise_threshold = 20
 memory_rise_threshold = 20
