@@ -6,7 +6,6 @@
 
 void log_open(void){
     int options = LOG_PID | LOG_NDELAY;
-    // A service's stderr is never a terminal, so this only echoes logs during manual runs.
     if (isatty(STDERR_FILENO)){
         options |= LOG_PERROR;
     }
