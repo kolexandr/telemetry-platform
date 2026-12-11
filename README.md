@@ -1,22 +1,22 @@
 # Adaptive Telemetry in Resource-Constrained Linux Systems
 
-- `telemetry_agent/`: Linux telemetry daemon (C).
-- `telemetry_web/`: web platform that receives, stores and charts telemetry
-  (see `telemetry_web/AGENTS.md`).
-- `docs/PLAN.md`: step-by-step implementation plan.
+Term paper project: a Linux telemetry agent that samples at a fixed or an
+adaptive interval, and a web platform that stores the samples and compares
+the two modes.
 
-## Telemetry agent
-
-C agent that samples CPU, memory, uptime and network counters in fixed or
-adaptive mode and uploads them to the web platform. It is installed as a
-systemd service and configured in `/etc/telemetry-agent/agent.conf`:
-
-```sh
-cd telemetry_agent
-make && make test
-sudo make install
-sudo systemctl enable --now telemetry-agent
+```
+telemetry_agent (C, systemd service)            telemetry_web
+  /proc, /sys ─▶ sampler ─▶ buffer ─▶ HTTPS ─▶ Spring Boot API ─▶ PostgreSQL
+                                                     ▲
+                                  React dashboard ───┘
 ```
 
-Details: `telemetry_agent/README.md`.
+| Folder | What it is | Docs |
+|---|---|---|
+| `telemetry_agent/` | C17 agent: collects CPU, memory, uptime and network counters, uploads them over libcurl | [README](telemetry_agent/README.md) |
+| `telemetry_web/` | Backend, dashboard and a Python device simulator | [README](telemetry_web/README.md) |
 
+Typical flow: start the web platform, create an account, register a device
+to get its API key, put the key into the agent's config and start the agent.
+Every agent start is one **run**; the dashboard charts runs and compares a
+fixed run with an adaptive one.

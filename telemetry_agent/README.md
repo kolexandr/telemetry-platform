@@ -1,70 +1,92 @@
 # Telemetry agent
 
-Collects CPU, memory, uptime and network counters on a Linux device and
-uploads them to the telemetry web platform (`telemetry_web/docs/api.md`).
-It runs as a systemd service and reads its settings from a config file.
+Samples CPU, memory, uptime and network counters on a Linux device and
+uploads them to the web platform ([API](../telemetry_web/docs/api.md)). It
+runs as a systemd service and reads one config file.
+
+## Architecture
+
+```
+main.c             start-up, sampling loop on CLOCK_MONOTONIC deadlines, shutdown
+├─ config          agent.conf (key = value), every value checked
+├─ sampler         one sample from:
+│  ├─ cpu_usage           /proc/stat, averaged since the previous sample
+│  ├─ memory_info         /proc/meminfo (total, free, available), /proc/uptime
+│  └─ network_interface   /sys/class/net rx/tx bytes, loopback skipped
+├─ adaptive        picks the next interval
+├─ payload         JSON for run, samples and finish (cJSON)
+├─ sample_buffer   in-memory ring buffer, drops the oldest when full
+├─ uploader        creates the run, batches, retries with backoff, finishes the run
+│  └─ http_client     libcurl, Bearer API key, no redirects
+└─ uuid, signal_utils, log_utils (syslog → journald)
+```
+
+Each start is a new run: the agent generates a UUID and sends
+`POST /api/v1/ingest/runs`, then uploads buffered samples every
+`upload_interval` in batches (`/runs/{id}/samples`). Network errors, timeouts,
+`429` and `5xx` are retried with backoff (5 s up to 5 min) using the same
+sequence numbers, so the server never stores a sample twice. On SIGTERM it
+uploads what is left and calls `/runs/{id}/finish`.
+
+**Adaptive mode** starts at the slowest of `adaptive_intervals`. A rise of at
+least the threshold since the previous sample in CPU usage or used memory
+(`total − available`) moves one step faster; any other sample moves one step
+slower.
 
 ## Build and install
 
-Needs CMake ≥ 3.21, a C compiler, pkg-config and the development packages
-for libcurl and cJSON (Debian/Ubuntu: `libcurl4-openssl-dev libcjson-dev`).
+Needs CMake ≥ 3.21, a C compiler, pkg-config, libcurl ≥ 7.85 and cJSON:
 
 ```sh
-make                 # build into build/
+sudo apt install build-essential cmake pkg-config libcurl4-openssl-dev libcjson-dev   # Debian/Ubuntu
+make                 # build/telemetry-agent
 make test            # unit tests
-sudo make install    # /usr/local/bin/telemetry-agent, the systemd unit, /etc/telemetry-agent/
+sudo make install    # binary, systemd unit, /etc/telemetry-agent/agent.conf
 ```
 
-`make install` creates `/etc/telemetry-agent/agent.conf` (mode 600) from
-`agent.conf.example` unless it already exists.
+| Installed file | Purpose |
+|---|---|
+| `/usr/local/bin/telemetry-agent` | the agent |
+| `/usr/local/lib/systemd/system/telemetry-agent.service` | systemd unit |
+| `/etc/telemetry-agent/agent.conf` | config (mode 600, never overwritten) |
 
-## Run
+`sudo make uninstall` removes them.
 
-1. On the dashboard, register a device and copy its API key.
-2. Edit `/etc/telemetry-agent/agent.conf`: set `server_url`, `api_key` and `mode`.
+## Configure and run
+
+1. Register a device on the dashboard and copy its API key.
+2. Edit `/etc/telemetry-agent/agent.conf`:
+
+   ```ini
+   server_url = http://192.168.1.10:8080
+   api_key = tlm_...
+   mode = adaptive              # or fixed
+   fixed_interval = 15          # seconds
+   adaptive_intervals = 20, 10, 5
+   upload_interval = 60
+   ```
+
+   All keys with defaults are in [`packaging/agent.conf.example`](packaging/agent.conf.example).
 3. Start it:
 
-```sh
-sudo systemctl daemon-reload
-sudo systemctl enable --now telemetry-agent
-systemctl status telemetry-agent
-journalctl -u telemetry-agent -f
-```
+   ```sh
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now telemetry-agent    # also starts on every boot
+   journalctl -u telemetry-agent -f
+   ```
 
-After changing the config, `sudo systemctl restart telemetry-agent`. Each
-start is a new run on the dashboard; stopping the service uploads what is
-left and marks the run finished.
+After editing the config run `sudo systemctl restart telemetry-agent`; this
+finishes the current run and starts a new one. A config error is logged with
+its line number and exits with code 2, which systemd does not restart. Crashes
+are restarted after 10 s.
 
-The service runs as an unprivileged throwaway user (`DynamicUser`) inside a
-read-only sandbox. systemd passes it the config file as a credential
-(`LoadCredential`), so the file itself stays readable by root only. A bad
-config exits with code 2, which stops systemd from restarting it in a loop.
+The service runs as a throwaway unprivileged user (`DynamicUser`) in a
+read-only sandbox; systemd hands it the root-only config through
+`LoadCredential`. For a manual test run: `build/telemetry-agent ./agent.conf`.
 
-For a manual run without installing: `build/telemetry-agent path/to/agent.conf`.
+## Limitations
 
-## What it sends
-
-- One run per start: a random UUID, mode, the sampling configuration and the
-  start time (`POST /api/v1/ingest/runs`), and `finish` on SIGTERM.
-- Every sample: `sequenceNumber`, `measuredAt` (UTC), `elapsedMs` and
-  `intervalMs` from the monotonic clock, CPU usage averaged over the time
-  since the previous sample, memory total/free/available in bytes
-  (`/proc/meminfo`), uptime, and `rx`/`tx` byte counters of every interface in
-  `/sys/class/net` except loopback (or only those listed in `interfaces`).
-- A reading that fails is sent as `null` (CPU) or the sample is skipped
-  (memory, uptime); it is never replaced by an old value.
-
-Samples wait in a memory buffer (`max_buffered_samples`, oldest dropped
-first) and are uploaded every `upload_interval` seconds in batches of up to
-`max_batch_samples`. Network errors, timeouts, `429` and `5xx` are retried
-with backoff from 5 s up to 5 minutes, always with the same sequence numbers,
-so the server never stores a sample twice. A `404` creates the run again. A
-batch the server rejects as invalid (`400`) is logged and dropped. Samples
-still buffered when the service stops are lost.
-
-## Adaptive mode
-
-Starts at the slowest of `adaptive_intervals` (default 20, 10, 5 s). A rise of
-at least `cpu_rise_threshold` / `memory_rise_threshold` percentage points
-since the previous sample in CPU usage or used memory (`total − available`)
-moves one step faster; any other sample moves one step slower.
+- Samples wait in memory only; a crash or power loss loses those not yet uploaded.
+- Uploads run between samples, so a slow or unreachable server delays the next sample.
+- Only a systemd unit is provided; on other init systems run
+  `telemetry-agent /etc/telemetry-agent/agent.conf` from your own service script.

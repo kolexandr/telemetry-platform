@@ -14,4 +14,3 @@ dist/
 target/
 .env
 *.log
-.agents
