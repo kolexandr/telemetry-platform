@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timezone
 
 from telemetry_sim.sampler import (ADAPTIVE_INTERVALS_MS, FIXED_INTERVAL_MS, default_start, generate_samples,
-                                   next_adaptive_interval)
+                                   next_adaptive_interval, used_memory_pct)
 from telemetry_sim.workload import Workload, WorkloadSettings
 
 START = datetime(2026, 12, 10, 8, 0, tzinfo=timezone.utc)
@@ -66,6 +66,11 @@ class SamplerTest(unittest.TestCase):
         self.assertEqual(next_adaptive_interval(5_000, (50.0, 10.0), (50.0, 10.0)), 10_000)
         self.assertEqual(next_adaptive_interval(20_000, (50.0, 10.0), (10.0, 10.0)), 20_000)
         self.assertEqual(next_adaptive_interval(20_000, (None, 10.0), (90.0, 10.0)), 20_000)
+
+    def test_used_memory_prefers_available(self):
+        reading = {"memoryTotalBytes": 1000, "memoryFreeBytes": 100, "memoryAvailableBytes": 600}
+        self.assertEqual(used_memory_pct(reading), 40.0)
+        self.assertEqual(used_memory_pct({**reading, "memoryAvailableBytes": None}), 90.0)
 
     def test_adaptive_run_uses_all_intervals_under_stress(self):
         result = samples("adaptive", scenario="idle-stress-idle")

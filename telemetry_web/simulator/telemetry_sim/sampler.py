@@ -39,7 +39,9 @@ def next_adaptive_interval(interval_ms, previous, current):
 
 def used_memory_pct(reading):
     total = reading["memoryTotalBytes"]
-    return 0.0 if total == 0 else 100.0 * (total - reading["memoryFreeBytes"]) / total
+    available = reading["memoryAvailableBytes"]
+    unused = reading["memoryFreeBytes"] if available is None else available
+    return 0.0 if total == 0 else 100.0 * (total - unused) / total
 
 
 def format_time(instant):

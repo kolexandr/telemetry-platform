@@ -17,8 +17,9 @@ python3 -m unittest discover -s tests               # tests
 - Runs with the same `--seed` and `--scenario` see the same workload, so a
   fixed and an adaptive run can be compared sample for sample.
 - Fixed mode samples every 15 s. Adaptive mode follows the agent's rule
-  (`telemetry_agent/src/main.c`): a rise of at least 20 percentage points in
-  CPU or used memory (`total - free`) since the previous sample shortens the
+  (`telemetry_agent/src/adaptive.c`): a rise of at least 20 percentage points in
+  CPU or used memory (`total - available`, or `total - free` when available
+  memory is not reported) since the previous sample shortens the
   interval one step (20 → 10 → 5 s); anything else lengthens it one step.
   Reaching 5 s therefore needs two consecutive rises, which the
   `idle-stress-idle` scenario produces with an 80-point ramp over 32 s.
